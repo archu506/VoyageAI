@@ -21,5 +21,35 @@
       {"name": "Dudhsagar Falls", "type": "adventure", "indoor": 0.0, "physical_intensity": 8, "best_time": "morning", "aqi_sensitive": true, "weather_sensitive": true},
       {"name": "Basilica of Bom Jesus", "type": "heritage", "indoor": 0.9, "physical_intensity": 2, "best_time": "afternoon", "aqi_sensitive": false, "weather_sensitive": false}
     ]
+  },
+  "Agra": {
+    "lat": 27.1767,
+    "lon": 78.0081,
+    "attractions": [
+      {"name": "Taj Mahal", "type": "heritage", "indoor": 0.1, "physical_intensity": 5, "best_time": "morning", "aqi_sensitive": true, "weather_sensitive": true},
+      {"name": "Agra Fort", "type": "heritage", "indoor": 0.3, "physical_intensity": 6, "best_time": "afternoon", "aqi_sensitive": false, "weather_sensitive": true},
+      {"name": "Fatehpur Sikri", "type": "heritage", "indoor": 0.2, "physical_intensity": 7, "best_time": "morning", "aqi_sensitive": true, "weather_sensitive": true},
+      {"name": "Mehtab Bagh", "type": "nature", "indoor": 0.0, "physical_intensity": 3, "best_time": "evening", "aqi_sensitive": true, "weather_sensitive": false}
+    ]
+  },
+  "Kerala": {
+    "lat": 9.4981,
+    "lon": 76.3388,
+    "attractions": [
+      {"name": "Alleppey Backwaters", "type": "nature", "indoor": 0.4, "physical_intensity": 2, "best_time": "morning", "aqi_sensitive": false, "weather_sensitive": true},
+      {"name": "Munnar Tea Gardens", "type": "nature", "indoor": 0.0, "physical_intensity": 6, "best_time": "morning", "aqi_sensitive": false, "weather_sensitive": true},
+      {"name": "Fort Kochi", "type": "heritage", "indoor": 0.2, "physical_intensity": 4, "best_time": "evening", "aqi_sensitive": false, "weather_sensitive": false},
+      {"name": "Periyar Wildlife Sanctuary", "type": "adventure", "indoor": 0.0, "physical_intensity": 7, "best_time": "morning", "aqi_sensitive": false, "weather_sensitive": true}
+    ]
+  },
+  "Manali": {
+    "lat": 32.2432,
+    "lon": 77.1892,
+    "attractions": [
+      {"name": "Solang Valley", "type": "adventure", "indoor": 0.0, "physical_intensity": 8, "best_time": "morning", "aqi_sensitive": false, "weather_sensitive": true},
+      {"name": "Rohtang Pass", "type": "adventure", "indoor": 0.0, "physical_intensity": 9, "best_time": "morning", "aqi_sensitive": false, "weather_sensitive": true},
+      {"name": "Hadimba Temple", "type": "heritage", "indoor": 0.5, "physical_intensity": 3, "best_time": "afternoon", "aqi_sensitive": false, "weather_sensitive": false},
+      {"name": "Old Manali Village", "type": "cultural", "indoor": 0.2, "physical_intensity": 5, "best_time": "evening", "aqi_sensitive": false, "weather_sensitive": false}
+    ]
   }
 }

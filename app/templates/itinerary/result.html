@@ -1,241 +1,200 @@
 {% extends "base.html" %}
 
-{% block title %}{{ city_name }} Itinerary - Smart Tourism{% endblock %}
+{% block title %}{{ city_name }} in {{ num_days }} day{{ 's' if num_days != 1 else '' }} — VoyageAI{% endblock %}
+
+{% block extra_css %}
+<style>
+    .trip-hero { min-height: 380px; display: flex; align-items: flex-end; color: #fff; }
+    .trip-hero .photo-hero-bg::after {
+        content: ""; position: absolute; inset: 0;
+        background: linear-gradient(180deg, rgba(31,27,22,.15) 0%, rgba(31,27,22,.85) 100%);
+    }
+    .trip-hero h1 { color: #fff; font-size: clamp(2.6rem, 6vw, 4.6rem); }
+    .trip-hero h1 em { color: var(--saffron); }
+    .trip-hero .breadcrumb a { color: rgba(255,255,255,.7); text-decoration: none; }
+
+    /* Timeline */
+    .timeline { position: relative; padding-left: 64px; }
+    .timeline::before {
+        content: ""; position: absolute; left: 22px; top: 10px; bottom: 10px;
+        border-left: 2px dashed var(--line);
+    }
+    .day { position: relative; margin-bottom: 48px; }
+    .day-marker {
+        position: absolute; left: -64px; top: 0;
+        width: 46px; height: 46px; border-radius: 50%;
+        background: var(--ink); color: var(--paper);
+        display: flex; align-items: center; justify-content: center;
+        font-family: var(--font-display); font-size: 1.2rem; font-weight: 600;
+        box-shadow: 0 0 0 6px var(--paper);
+    }
+    .day h2 { font-size: 1.9rem; margin: 4px 0 18px; }
+    .day h2 small { font-family: var(--font-body); font-size: .85rem; color: var(--muted); font-weight: 500; letter-spacing: 0; margin-left: 10px; }
+
+    .stop {
+        display: flex; gap: 20px; align-items: center;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-lg);
+        padding: 14px;
+        margin-bottom: 14px;
+        transition: transform .45s var(--ease-out), box-shadow .45s ease;
+    }
+    .stop:hover { transform: translateX(6px); box-shadow: var(--shadow-soft); }
+    .stop-thumb { width: 132px; height: 104px; border-radius: var(--radius-md); object-fit: cover; flex-shrink: 0; }
+    .stop h3 { font-size: 1.3rem; margin: 0; }
+    .slot {
+        font-family: var(--font-hand); font-size: 1.35rem; color: var(--terracotta); line-height: 1;
+    }
+    .meter { height: 6px; border-radius: 6px; background: var(--paper-2); overflow: hidden; width: 160px; }
+    .meter > span {
+        display: block; height: 100%; width: 0; border-radius: 6px;
+        transition: width 1.4s var(--ease-out) .2s;
+    }
+    .is-visible .meter > span, html:not(.js) .meter > span { width: var(--w); }
+    .crowd-low .meter > span { background: var(--leaf); }
+    .crowd-medium .meter > span { background: var(--saffron); }
+    .crowd-high .meter > span { background: var(--rose); }
+    .crowd-word { font-size: .82rem; font-weight: 600; }
+    .crowd-low .crowd-word { color: var(--leaf); }
+    .crowd-medium .crowd-word { color: #a8761f; }
+    .crowd-high .crowd-word { color: var(--rose); }
+    .nudge {
+        display: inline-block; margin-top: 8px;
+        font-size: .85rem; color: var(--ink-soft);
+        background: #fbefd6; border-radius: var(--radius-sm); padding: 3px 10px;
+    }
+    @media (max-width: 575px) {
+        .timeline { padding-left: 44px; }
+        .timeline::before { left: 14px; }
+        .day-marker { left: -44px; width: 32px; height: 32px; font-size: .95rem; }
+        .stop { flex-direction: column; align-items: flex-start; }
+        .stop-thumb { width: 100%; height: 160px; }
+    }
+
+    .side-card { padding: 28px; }
+    .side-card dl { display: grid; grid-template-columns: 1fr auto; gap: 10px 16px; margin: 0; }
+    .side-card dt { font-weight: 500; color: var(--muted); }
+    .side-card dd { margin: 0; text-align: right; font-family: var(--font-display); color: var(--ink); font-size: 1.1rem; }
+</style>
+{% endblock %}
 
 {% block content %}
-<div class="container my-5">
-    <!-- Breadcrumb -->
-    <nav aria-label="breadcrumb" class="mb-4">
-        <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Home</a></li>
-            <li class="breadcrumb-item"><a href="{{ url_for('itinerary.plan') }}">Plan Trip</a></li>
-            <li class="breadcrumb-item active">{{ city_name }}</li>
-        </ol>
-    </nav>
+{% set ns = namespace(total=0) %}
+{% for day, places in itinerary.items() %}{% set ns.total = ns.total + places|length %}{% endfor %}
 
-    <h1 class="mb-4">
-        <i class="fas fa-map"></i> {{ city_name }} Itinerary ({{ num_days }} Days)
-    </h1>
-
-    <!-- Weather Section -->
-    {% if weather %}
-        <div class="row mb-4">
-            <div class="col-lg-6">
-                <div class="card">
-                    <div class="card-body">
-                        <h5 class="card-title"><i class="fas fa-cloud"></i> Current Weather</h5>
-                        <div class="row">
-                            <div class="col-6">
-                                <h3>{{ weather.temperature }}°C</h3>
-                                <p class="text-capitalize text-muted">{{ weather.description }}</p>
-                            </div>
-                            <div class="col-6 text-end">
-                                <p class="text-muted">Humidity: {{ weather.humidity }}%</p>
-                                <p class="text-muted">Feels like: {{ weather.feels_like }}°C</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+<section class="photo-hero trip-hero">
+    <div class="photo-hero-bg kenburns" style="background-image: url('{{ get_city_image(city_name) }}');"></div>
+    <div class="container position-relative py-5">
+        <nav aria-label="breadcrumb" class="mb-3 fade-in-up">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Home</a></li>
+                <li class="breadcrumb-item"><a href="{{ url_for('itinerary.plan', city=city_name, days=num_days) }}">Plan</a></li>
+                <li class="breadcrumb-item active text-white" aria-current="page">{{ city_name }}</li>
+            </ol>
+        </nav>
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-4">
+            <div>
+                <span class="scribble fade-in-up" style="color: var(--saffron);">your plan, ready to go</span>
+                <h1 class="rise-lines mb-0"><span class="line"><span>{{ city_name }}, in <em>{{ num_days }} day{{ 's' if num_days != 1 else '' }}.</em></span></span></h1>
+            </div>
+            <div class="d-flex gap-2 flex-wrap fade-in-up delay-2">
+                {% if current_user.is_authenticated %}
+                    <form method="POST" action="{{ url_for('itinerary.save_trip') }}" class="m-0">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="city_name" value="{{ city_name }}">
+                        <input type="hidden" name="num_days" value="{{ num_days }}">
+                        <input type="hidden" name="itinerary_data" value="{{ itinerary_json }}">
+                        <button type="submit" class="btn btn-glow-gold"><i class="fas fa-bookmark me-1"></i> Save this trip</button>
+                    </form>
+                {% else %}
+                    <a href="{{ url_for('auth.login', next=url_for('itinerary.plan', city=city_name, days=num_days)) }}" class="btn btn-white">
+                        <i class="fas fa-bookmark me-1"></i> Log in to save
+                    </a>
+                {% endif %}
+                <button onclick="window.print()" class="btn btn-outline-light"><i class="fas fa-print me-1"></i> Print</button>
             </div>
         </div>
-    {% endif %}
+    </div>
+</section>
 
-    <!-- Itinerary -->
-    <div class="row">
+<div class="container my-5">
+    <div class="row g-5">
         <div class="col-lg-8">
-            {% if itinerary %}
-                {% for day, places in itinerary.items() %}
-                    <div class="card mb-4">
-                        <div class="card-header text-white">
-                            <h5 class="mb-0"><i class="fas fa-calendar-day"></i> {{ day }}</h5>
-                        </div>
-                        <div class="card-body">
-                            {% if places %}
-                                <div class="timeline">
-                                    {% for item in places %}
-                                        <div class="timeline-item mb-4">
-                                            <div class="d-flex">
-                                                <div class="timeline-marker">
-                                                    <i class="fas fa-map-pin"></i>
-                                                </div>
-                                                <div class="flex-grow-1 ms-3">
-                                                    <h6 class="mb-2">{{ item.place.name }}</h6>
-                                                    <p class="text-muted small mb-2">{{ item.place.place_type or 'Attraction' }}</p>
-                                                    
-                                                    <!-- Rating Badge -->
-                                                    {% if item.place.get_average_rating and item.place.get_average_rating() > 0 %}
-                                                        <div class="mb-2">
-                                                            <span class="badge badge-rating">
-                                                                <i class="fas fa-star"></i> {{ item.place.get_average_rating() }}/5
-                                                                ({{ item.place.get_review_count() }} reviews)
-                                                            </span>
-                                                        </div>
-                                                    {% endif %}
-                                                            <span class="badge bg-info ms-2">Crowd Score: {{ item.crowd_score }}</span>
-                                                            <span class="badge 
-                                                                {% if 'low' in item.crowd_level %}bg-success
-                                                                {% elif 'medium' in item.crowd_level %}bg-warning text-dark
-                                                                {% else %}bg-danger
-                                                                {% endif %}
-                                                                ms-2">
-                                                                {{ item.crowd_level|capitalize }}
-                                                            </span>
-                                                            {% if 'high' in item.crowd_level %}
-                                                                <span class="ms-3 text-danger"><i class="fas fa-exclamation-triangle"></i> High crowd! Consider alternatives.</span>
-                                                                {% if item.suggestion %}
-                                                                    <div class="mt-2 alert alert-warning p-2">
-                                                                        <strong>Suggestion:</strong> Visit <span class="fw-bold">{{ item.suggestion }}</span> instead for a better experience.
-                                                                    </div>
-                                                                {% else %}
-                                                                    <div class="mt-2 alert alert-info p-2">
-                                                                        <strong>No alternative found nearby.</strong>
-                                                                    </div>
-                                                                {% endif %}
-                                                            {% endif %}
+            {% if weather %}
+                <div class="card p-3 px-4 mb-5 d-flex flex-row align-items-center gap-3" data-reveal>
+                    <i class="fas fa-cloud-sun fs-2 text-primary"></i>
+                    <div>
+                        <div class="fw-semibold text-dark">Right now in {{ city_name }}: {{ weather.temperature }}°C, {{ weather.description|lower }}</div>
+                        <small class="text-muted">Feels like {{ weather.feels_like }}°C &middot; humidity {{ weather.humidity }}%</small>
+                    </div>
+                </div>
+            {% endif %}
 
-                                                    <div class="mt-2">
-                                                        <a href="{{ url_for('reviews.place_reviews', place_id=item.place.id) }}" class="btn btn-sm btn-outline-primary">
-                                                            <i class="fas fa-comments"></i> Read Reviews
-                                                        </a>
-                                                        {% if current_user.is_authenticated %}
-                                                            <a href="{{ url_for('reviews.add_review', place_id=item.place.id) }}" class="btn btn-sm btn-outline-success">
-                                                                <i class="fas fa-pen"></i> Write Review
-                                                            </a>
-                                                        {% else %}
-                                                            <a href="{{ url_for('auth.login', next=url_for('reviews.add_review', place_id=item.place.id)) }}" class="btn btn-sm btn-outline-success">
-                                                                <i class="fas fa-pen"></i> Write Review
-                                                            </a>
-                                                        {% endif %}
-                                                    </div>
+            {% if itinerary %}
+                <div class="timeline">
+                    {% for day, places in itinerary.items() %}
+                        <section class="day">
+                            <span class="day-marker">{{ loop.index }}</span>
+                            <h2 data-reveal>{{ day }} <small>{{ places|length }} stop{{ 's' if places|length != 1 else '' }}</small></h2>
+
+                            {% if places %}
+                                <div data-reveal-group="0.1">
+                                    {% for item in places %}
+                                        {% set level = 'low' if 'low' in item.crowd_level else ('medium' if 'medium' in item.crowd_level else 'high') %}
+                                        <article class="stop crowd-{{ level }}">
+                                            <img src="{{ get_place_image(item.place.name, item.place.place_type, city_name) }}" alt="{{ item.place.name }}" class="stop-thumb fade-img" loading="lazy">
+                                            <div class="flex-grow-1">
+                                                <span class="slot">{{ item.time_of_day }}</span>
+                                                <div class="d-flex align-items-center gap-2 flex-wrap mt-1">
+                                                    <h3>{{ item.place.name }}</h3>
+                                                    {% if item.place.place_type %}<span class="tag">{{ item.place.place_type }}</span>{% endif %}
                                                 </div>
+                                                <div class="d-flex align-items-center gap-3 mt-2 flex-wrap">
+                                                    <div class="meter" role="img" aria-label="Crowd level {{ item.crowd_score }} out of 100"><span style="--w: {{ item.crowd_score }}%;"></span></div>
+                                                    <span class="crowd-word">{{ level|capitalize }} crowds</span>
+                                                    {% if item.place.get_average_rating() > 0 %}
+                                                        <span class="small text-muted"><i class="fas fa-star stars"></i> {{ item.place.get_average_rating() }}</span>
+                                                    {% endif %}
+                                                </div>
+                                                {% if item.suggestion %}
+                                                    <span class="nudge"><i class="far fa-lightbulb me-1"></i>Usually calmer in the {{ item.suggestion }}.</span>
+                                                {% endif %}
                                             </div>
-                                        </div>
+                                            <a href="{{ url_for('reviews.place_reviews', place_id=item.place.id) }}" class="btn btn-sm btn-outline-secondary flex-shrink-0">Reviews</a>
+                                        </article>
                                     {% endfor %}
                                 </div>
                             {% else %}
-                                <div class="alert alert-info">No attractions planned for this day.</div>
+                                <p class="scribble ms-1" data-reveal>a free day &mdash; wander, eat, nap</p>
                             {% endif %}
-                        </div>
-                    </div>
-                {% endfor %}
-            {% else %}
-                <div class="alert alert-warning">
-                    <i class="fas fa-exclamation-triangle"></i> Unable to generate itinerary. Please try again.
+                        </section>
+                    {% endfor %}
                 </div>
+            {% else %}
+                <div class="alert alert-warning">We couldn't put a plan together. Please try again.</div>
             {% endif %}
         </div>
 
-        <!-- Sidebar -->
-        <div class="col-lg-4">
-            <div class="card mb-4">
-                <div class="card-header text-white">
-                    <h5 class="mb-0"><i class="fas fa-list"></i> Summary</h5>
-                </div>
-                <div class="card-body">
-                    <p class="mb-2"><strong>Destination:</strong> {{ city_name }}</p>
-                    <p class="mb-2"><strong>Duration:</strong> {{ num_days }} days</p>
-                    <p class="mb-2"><strong>Total Attractions:</strong> 
-                        {% set ns = namespace(total=0) %}
-                        {% for day, places in itinerary.items() %}{% set ns.total = ns.total + places|length %}{% endfor %}
-                        {{ ns.total }}
-                    </p>
-                    <hr>
-                    <p class="mb-2"><strong>Crowd Levels:</strong></p>
-                    <ul class="list-unstyled">
-                        {% for day, places in itinerary.items() %}
-                            {% for item in places %}
-                                <li>
-                                    <span class="fw-bold">{{ item.place.name }}</span>:
-                                    <span class="badge bg-info">{{ item.crowd_score }}</span>
-                                    <span class="badge 
-                                        {% if 'low' in item.crowd_level %}bg-success
-                                        {% elif 'medium' in item.crowd_level %}bg-warning text-dark
-                                        {% else %}bg-danger
-                                        {% endif %}">
-                                        {{ item.crowd_level|capitalize }}
-                                    </span>
-                                </li>
-                            {% endfor %}
-                        {% endfor %}
-                    </ul>
-                </div>
+        <aside class="col-lg-4">
+            <div class="card side-card mb-4 sticky-lg-top" style="top: 100px;" data-reveal="right">
+                <h2 class="h5 mb-3">At a glance</h2>
+                <dl class="mb-4">
+                    <dt>Place</dt><dd>{{ city_name }}</dd>
+                    <dt>Days</dt><dd>{{ num_days }}</dd>
+                    <dt>Stops</dt><dd>{{ ns.total }}</dd>
+                </dl>
+                <a href="{{ url_for('itinerary.plan', city=city_name, days=num_days) }}" class="btn btn-outline-primary w-100 mb-2">Change the plan</a>
+                <a href="{{ url_for('itinerary.city_details', city_name=city_name) }}" class="btn btn-light w-100">All sights in {{ city_name }}</a>
+
+                <hr class="my-4">
+                <h3 class="h6 mb-2">How we guess the crowds</h3>
+                <p class="small text-muted mb-0">
+                    It's an estimate, not a live count: time of day, whether it's a weekend, the weather
+                    and the kind of place. Big monuments fill up faster than gardens.
+                </p>
             </div>
-
-            <div class="card">
-                <div class="card-header text-white">
-                    <h5 class="mb-0"><i class="fas fa-lightbulb"></i> Tips</h5>
-                </div>
-                <div class="card-body">
-                    <ul class="list-unstyled small">
-                        <li class="mb-2">✈️ Book accommodations in advance</li>
-                        <li class="mb-2">🗺️ Check local event calendars</li>
-                        <li class="mb-2">🍜 Try local cuisines</li>
-                        <li class="mb-2">📸 Capture amazing moments</li>
-                        <li class="mb-2">⭐ Share your experience with reviews</li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <hr class="my-5">
-
-    <!-- Navigation -->
-    <div class="text-center mb-4">
-        {% if current_user.is_authenticated %}
-            <form method="POST" action="{{ url_for('itinerary.save_trip') }}" style="display: inline-block;" class="me-2">
-                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                <input type="hidden" name="city_name" value="{{ city_name }}">
-                <input type="hidden" name="num_days" value="{{ num_days }}">
-                <input type="hidden" name="itinerary_data" value="{{ itinerary_json }}">
-                <button type="submit" class="btn btn-success">
-                    <i class="fas fa-bookmark"></i> Save Trip
-                </button>
-            </form>
-        {% else %}
-            <a href="{{ url_for('auth.login', next=request.url) }}" class="btn btn-outline-success me-2">
-                <i class="fas fa-bookmark"></i> Log in to Save Trip
-            </a>
-        {% endif %}
-        <a href="{{ url_for('itinerary.plan') }}" class="btn btn-outline-primary me-2">
-            <i class="fas fa-arrow-left"></i> Plan Another Trip
-        </a>
-        <a href="{{ url_for('main.index') }}" class="btn btn-outline-secondary">
-            <i class="fas fa-home"></i> Back to Home
-        </a>
+        </aside>
     </div>
 </div>
-
-<style>
-    .timeline {
-        position: relative;
-        padding: 10px 0;
-    }
-
-    .timeline-item {
-        position: relative;
-    }
-
-    .timeline-marker {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 40px;
-        height: 40px;
-        background: linear-gradient(90deg, #667eea, #764ba2);
-        color: white;
-        border-radius: 50%;
-        font-size: 1.2rem;
-    }
-
-    .timeline-item:not(:last-child) .timeline-marker::after {
-        content: '';
-        position: absolute;
-        top: 40px;
-        left: 19px;
-        width: 2px;
-        height: 60px;
-        background: #e2e8f0;
-    }
-</style>
 {% endblock %}

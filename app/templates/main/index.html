@@ -1,112 +1,408 @@
 {% extends "base.html" %}
 
-{% block title %}Home - Smart Tourism{% endblock %}
+{% block title %}VoyageAI — Plan a few days in India, properly{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ---------- Hero ---------- */
+    .hero {
+        padding: 64px 0 88px;
+        position: relative;
+    }
+    .hero h1 {
+        font-size: clamp(2.8rem, 6.4vw, 5.4rem);
+        line-height: 0.98;
+        margin: 18px 0 26px;
+    }
+    .hero h1 em { color: var(--terracotta); }
+    .hero .lead {
+        font-size: 1.18rem;
+        max-width: 520px;
+        color: var(--ink-soft);
+    }
+
+    /* "I'm heading to ___ for ___" sentence form */
+    .sentence-form {
+        margin-top: 34px;
+        font-family: var(--font-display);
+        font-size: clamp(1.25rem, 2.2vw, 1.6rem);
+        color: var(--ink);
+        line-height: 2.1;
+    }
+    .sentence-form select {
+        font-family: var(--font-display);
+        font-style: italic;
+        font-size: inherit;
+        color: var(--terracotta);
+        background: transparent;
+        border: none;
+        border-bottom: 2px dashed var(--terracotta);
+        padding: 0 26px 0 4px;
+        margin: 0 4px;
+        appearance: none;
+        -webkit-appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23c2522d' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 4px center;
+        cursor: pointer;
+        transition: border-color 0.2s ease;
+    }
+    .sentence-form select:focus { outline: none; border-bottom-style: solid; }
+    .sentence-form .btn { font-family: var(--font-body); vertical-align: middle; margin-left: 6px; }
+
+    /* Polaroid stack */
+    .polaroids {
+        position: relative;
+        height: 560px;
+    }
+    .polaroid {
+        position: absolute;
+        background: #fffdf8;
+        padding: 12px 12px 46px;
+        box-shadow: 0 2px 4px rgba(31,27,22,.08), 0 28px 50px -24px rgba(31,27,22,.55);
+        border-radius: 3px;
+        width: 260px;
+        transform: rotate(var(--r, -4deg));
+        animation: float-a 7s ease-in-out infinite;
+        transition: z-index 0s, box-shadow .4s ease;
+        text-decoration: none;
+    }
+    .polaroid:hover { z-index: 10 !important; animation-play-state: paused; }
+    .polaroid .ph {
+        height: 215px;
+        overflow: hidden;
+        background: var(--paper-2);
+    }
+    .polaroid img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease-out); }
+    .polaroid:hover img { transform: scale(1.06); }
+    .polaroid figcaption {
+        position: absolute;
+        left: 0; right: 0; bottom: 8px;
+        text-align: center;
+        font-family: var(--font-hand);
+        font-size: 1.45rem;
+        color: var(--ink);
+    }
+    .polaroid.p1 { --r: -6deg; top: 0;     left: 2%;   z-index: 2; animation-delay: 0s; }
+    .polaroid.p2 { --r:  5deg; top: 50px;  right: 0;   z-index: 3; animation-delay: -2.3s; }
+    .polaroid.p3 { --r: -2deg; top: 300px; left: 8%;   z-index: 4; animation-delay: -4.6s; }
+    .tape {
+        position: absolute;
+        top: -14px; left: 50%;
+        width: 92px; height: 28px;
+        transform: translateX(-50%) rotate(-3deg);
+        background: rgba(226, 166, 59, 0.55);
+        box-shadow: 0 1px 2px rgba(0,0,0,.08);
+    }
+    .hero-note {
+        position: absolute;
+        right: 0;
+        bottom: 40px;
+        z-index: 6;
+        transform: rotate(-6deg);
+    }
+    .hero-note svg { width: 70px; display: block; margin-left: -60px; margin-bottom: -6px; }
+    .hero-note path { fill: none; stroke: var(--terracotta); stroke-width: 2; stroke-linecap: round; }
+
+    /* ---------- Destinations grid ---------- */
+    .dest-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 24px;
+    }
+    .dest-grid > :first-child { grid-row: span 2; }
+    .dest-grid > :first-child .dest-image-wrapper { height: 100%; min-height: 520px; }
+    .dest-grid > :first-child .dest-title { font-size: 2.6rem; }
+    .dest-grid .dest-card { height: 100%; display: flex; flex-direction: column; text-decoration: none; color: inherit; }
+    .dest-grid .dest-card .dest-image-wrapper { flex: 1; min-height: 248px; }
+    .dest-blurb {
+        color: rgba(255,255,255,.88);
+        font-size: .92rem;
+        margin: 8px 0 0;
+        max-width: 420px;
+        max-height: 0;
+        opacity: 0;
+        overflow: hidden;
+        transition: max-height .6s var(--ease-out), opacity .5s ease;
+    }
+    .dest-card:hover .dest-blurb, .dest-grid > :first-child .dest-blurb { max-height: 120px; opacity: 1; }
+    .dest-go {
+        position: absolute; top: 16px; left: 18px; z-index: 2;
+        width: 42px; height: 42px; border-radius: 50%;
+        background: var(--card); color: var(--ink);
+        display: inline-flex; align-items: center; justify-content: center;
+        transform: scale(0) rotate(-45deg);
+        transition: transform .45s var(--ease-out);
+    }
+    .dest-card:hover .dest-go { transform: scale(1) rotate(-45deg); }
+    @media (max-width: 991px) {
+        .dest-grid { grid-template-columns: 1fr 1fr; }
+        .dest-grid > :first-child { grid-column: span 2; grid-row: auto; }
+        .dest-grid > :first-child .dest-image-wrapper { min-height: 380px; }
+    }
+    @media (max-width: 575px) {
+        .dest-grid { grid-template-columns: 1fr; }
+        .dest-grid > :first-child { grid-column: auto; }
+        .dest-blurb { max-height: 120px; opacity: 1; }
+    }
+
+    /* ---------- How it works ---------- */
+    .steps { position: relative; }
+    .step-num {
+        font-family: var(--font-display);
+        font-style: italic;
+        font-size: 4.4rem;
+        line-height: 1;
+        color: var(--terracotta);
+        font-variation-settings: "SOFT" 100, "WONK" 1;
+    }
+    .step h3 { font-size: 1.5rem; margin: 10px 0 10px; }
+    .step p { color: var(--ink-soft); }
+    .steps-route { position: absolute; top: 34px; left: 8%; width: 84%; height: 60px; pointer-events: none; }
+
+    /* ---------- Numbers ---------- */
+    .numbers {
+        border-top: 1px solid var(--line);
+        border-bottom: 1px solid var(--line);
+    }
+    .numbers .col + .col { border-left: 1px solid var(--line); }
+    .numbers .stat-number { font-size: clamp(3rem, 7vw, 5rem); }
+
+    /* ---------- Notes board ---------- */
+    .note {
+        background: #fff8e6;
+        padding: 26px 24px 30px;
+        box-shadow: 0 1px 2px rgba(31,27,22,.08), 0 16px 30px -18px rgba(31,27,22,.4);
+        position: relative;
+        height: 100%;
+        transition: transform .5s var(--ease-out);
+    }
+    .note:hover { transform: rotate(0deg) translateY(-6px) !important; }
+    .note .pin {
+        position: absolute; top: -9px; left: 50%;
+        width: 18px; height: 18px; border-radius: 50%;
+        background: var(--terracotta);
+        box-shadow: inset -3px -3px 0 rgba(0,0,0,.18), 0 3px 4px rgba(0,0,0,.2);
+        transform: translateX(-50%);
+    }
+    .note p { font-family: var(--font-hand); font-size: 1.55rem; line-height: 1.2; color: var(--ink); margin: 0; }
+    .note small { display: block; margin-top: 14px; color: var(--muted); font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; }
+    .note.n1 { transform: rotate(-2deg); }
+    .note.n2 { transform: rotate(1.5deg); background: #eef4ea; }
+    .note.n3 { transform: rotate(-1deg); background: #f7e9e2; }
+</style>
+{% endblock %}
 
 {% block content %}
-<!-- Hero Section -->
-<div class="hero">
+<!-- ===== Hero ===== -->
+<section class="hero">
     <div class="container">
-        <h1>Discover Your Next Adventure</h1>
-        <p>Plan the perfect trip with AI-powered itineraries and real traveler reviews</p>
-        <a href="{{ url_for('itinerary.plan') }}" class="btn btn-light btn-lg">
-            <i class="fas fa-map"></i> Start Planning
-        </a>
-    </div>
-</div>
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <span class="scribble fade-in-up">a trip planner for five places we love</span>
+                <h1 class="rise-lines">
+                    <span class="line"><span>Plan India</span></span>
+                    <span class="line"><span>the way a</span></span>
+                    <span class="line"><span><em class="underline-draw">friend<svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 14 C 40 4, 90 4, 120 10 S 180 16, 197 6"/></svg></em> would.</span></span>
+                </h1>
+                <p class="lead fade-in-up delay-2">
+                    Tell us where you're headed and how many days you've got. We'll spread the sights
+                    across your days, flag the hours when places get packed, and show you what other
+                    travellers made of them.
+                </p>
 
-<!-- Featured Cities -->
-<div class="container my-5">
-    <h2 class="mb-4 text-center">
-        <i class="fas fa-star"></i> Featured Destinations
-    </h2>
+                <form action="{{ url_for('itinerary.plan') }}" method="POST" class="sentence-form fade-in-up delay-3">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    I'm heading to
+                    <select name="city" aria-label="Destination" required>
+                        <option value="Jaipur">Jaipur</option>
+                        <option value="Goa">Goa</option>
+                        <option value="Agra">Agra</option>
+                        <option value="Kerala">Kerala</option>
+                        <option value="Manali">Manali</option>
+                    </select>
+                    for
+                    <select name="days" aria-label="Number of days">
+                        <option value="1">a day</option>
+                        <option value="2">2 days</option>
+                        <option value="3" selected>3 days</option>
+                        <option value="4">4 days</option>
+                        <option value="5">5 days</option>
+                        <option value="7">a week</option>
+                    </select>.
+                    <button type="submit" class="btn btn-primary">Plan my days <i class="fas fa-arrow-right ms-1"></i></button>
+                </form>
+            </div>
 
-    {% if cities.items %}
-        <div class="row g-4">
-            {% for city in cities.items %}
-                <div class="col-lg-6 col-xl-4">
-                    <div class="card">
-                        <div class="card-body">
-                            <h5 class="card-title">{{ city.name }}</h5>
-                            {% if city.description %}
-                                <p class="card-text text-muted">{{ city.description[:100] }}...</p>
-                            {% endif %}
-                            {% if city.country %}
-                                <p class="text-sm">
-                                    <i class="fas fa-map-marker-alt"></i> {{ city.country }}
-                                </p>
-                            {% endif %}
-                            
-                            <div class="mb-3">
-                                <small class="text-muted">
-                                    <i class="fas fa-map-pin"></i> {{ city.places|length }} attractions
-                                </small>
-                            </div>
-
-                            <div class="d-flex gap-2">
-                                <a href="{{ url_for('itinerary.city_details', city_name=city.name) }}" class="btn btn-sm btn-outline-primary">
-                                    <i class="fas fa-eye"></i> View
-                                </a>
-                                <a href="{{ url_for('itinerary.plan') }}" class="btn btn-sm btn-primary">
-                                    <i class="fas fa-calendar"></i> Plan
-                                </a>
-                            </div>
-                        </div>
+            <div class="col-lg-6 d-none d-md-block">
+                <div class="polaroids fade-in-up delay-1">
+                    <a href="{{ url_for('itinerary.city_details', city_name='Jaipur') }}" class="polaroid p1">
+                        <span class="tape"></span>
+                        <div class="ph"><img src="{{ url_for('static', filename='img/places/hawa-mahal.jpg') }}" alt="Hawa Mahal in Jaipur"></div>
+                        <figcaption>Hawa Mahal, 8am</figcaption>
+                    </a>
+                    <a href="{{ url_for('itinerary.city_details', city_name='Kerala') }}" class="polaroid p2">
+                        <span class="tape"></span>
+                        <div class="ph"><img src="{{ url_for('static', filename='img/places/alleppey-backwaters.jpg') }}" alt="Houseboat on the Alleppey backwaters"></div>
+                        <figcaption>the backwaters, slowly</figcaption>
+                    </a>
+                    <a href="{{ url_for('itinerary.city_details', city_name='Manali') }}" class="polaroid p3">
+                        <span class="tape"></span>
+                        <div class="ph"><img src="{{ url_for('static', filename='img/places/solang-valley.jpg') }}" alt="Snow peaks above Solang Valley"></div>
+                        <figcaption>Solang, worth the cold</figcaption>
+                    </a>
+                    <div class="hero-note">
+                        <svg viewBox="0 0 80 50" aria-hidden="true"><path d="M75 8 C 50 0, 20 10, 10 38 M10 38 l -4 -12 M10 38 l 11 -6"/></svg>
+                        <span class="scribble">real photos, real places</span>
                     </div>
                 </div>
-            {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== Place names strip ===== -->
+{% if place_names %}
+<div class="marquee" aria-hidden="true">
+    <div class="marquee-track">
+        {% for _ in range(2) %}
+            {% for name in place_names %}<span class="marquee-item">{{ name }}</span>{% endfor %}
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- ===== Destinations ===== -->
+<section class="py-5 my-lg-5">
+    <div class="container">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-5" data-reveal>
+            <div>
+                <span class="eyebrow">Where to</span>
+                <h2 class="display-5 mt-2 mb-0">Five places, <em>known well.</em></h2>
+            </div>
+            <p class="text-muted mb-0" style="max-width: 360px;">
+                We'd rather cover a few places properly than a hundred badly. Hover a card for the short version.
+            </p>
         </div>
 
-        <!-- Pagination -->
-        {% if cities.pages > 1 %}
-            <nav aria-label="Page navigation" class="mt-5">
-                <ul class="pagination justify-content-center">
-                    {% if cities.has_prev %}
-                        <li class="page-item">
-                            <a class="page-link" href="{{ url_for('main.index', page=cities.prev_num) }}">Previous</a>
-                        </li>
-                    {% endif %}
+        {% if cities.items %}
+            <div class="dest-grid" data-reveal-group="0.1">
+                {% for city in cities.items %}
+                    <a href="{{ url_for('itinerary.city_details', city_name=city.name) }}" class="dest-card" data-tilt="3">
+                        <div class="dest-image-wrapper">
+                            <img src="{{ get_city_image(city.name) }}" alt="{{ city.name }}" class="fade-img" loading="lazy">
+                            <div class="dest-image-overlay"></div>
+                            <span class="dest-go" aria-hidden="true"><i class="fas fa-arrow-right"></i></span>
+                            <div class="dest-badge-top">
+                                <span class="badge-glass">{{ city.places|length }} sights</span>
+                            </div>
+                            <div class="dest-meta-bottom">
+                                <span class="dest-index">No. {{ '%02d'|format(loop.index) }}</span>
+                                <h3 class="dest-title">{{ city.name }}</h3>
+                                {% if city.description %}<p class="dest-blurb">{{ city.description|truncate(130) }}</p>{% endif %}
+                            </div>
+                        </div>
+                    </a>
+                {% endfor %}
+            </div>
 
-                    {% for page_num in cities.iter_pages() %}
-                        {% if page_num %}
-                            {% if page_num == cities.page %}
-                                <li class="page-item active">
-                                    <span class="page-link">{{ page_num }}</span>
-                                </li>
-                            {% else %}
-                                <li class="page-item">
+            {% if cities.pages > 1 %}
+                <nav class="mt-5" aria-label="More destinations">
+                    <ul class="pagination justify-content-center">
+                        {% for page_num in cities.iter_pages() %}
+                            {% if page_num %}
+                                <li class="page-item {% if page_num == cities.page %}active{% endif %}">
                                     <a class="page-link" href="{{ url_for('main.index', page=page_num) }}">{{ page_num }}</a>
                                 </li>
                             {% endif %}
-                        {% else %}
-                            <li class="page-item disabled"><span class="page-link">...</span></li>
-                        {% endif %}
-                    {% endfor %}
-
-                    {% if cities.has_next %}
-                        <li class="page-item">
-                            <a class="page-link" href="{{ url_for('main.index', page=cities.next_num) }}">Next</a>
-                        </li>
-                    {% endif %}
-                </ul>
-            </nav>
-        {% endif %}
-    {% else %}
-        <div class="alert alert-info text-center">
-            <p>No destinations available yet. Please check back soon!</p>
-        </div>
-    {% endif %}
-</div>
-
-<!-- Call to Action -->
-<div class="bg-light py-5">
-    <div class="container text-center">
-        <h3 class="mb-4">Ready to Plan Your Journey?</h3>
-        <p class="mb-4 text-muted">Create an account to save your itineraries and reviews</p>
-        {% if not current_user.is_authenticated %}
-            <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg">
-                Get Started Today
-            </a>
+                        {% endfor %}
+                    </ul>
+                </nav>
+            {% endif %}
         {% endif %}
     </div>
-</div>
+</section>
+
+<!-- ===== How it works ===== -->
+<section class="py-5" style="background: var(--card); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);">
+    <div class="container py-lg-4">
+        <div class="mb-5" data-reveal>
+            <span class="eyebrow">How it works</span>
+            <h2 class="display-6 mt-2 mb-0">Three steps. <span class="scribble ms-2">no sign-up needed</span></h2>
+        </div>
+
+        <div class="row g-5 steps" data-reveal-group="0.15">
+            <div class="col-md-4 step">
+                <div class="step-num">1.</div>
+                <h3>Pick a place</h3>
+                <p class="mb-0">Jaipur, Goa, Agra, Kerala or Manali. Each one comes with its own list of sights, photos and reviews.</p>
+            </div>
+            <div class="col-md-4 step">
+                <div class="step-num">2.</div>
+                <h3>Say how long</h3>
+                <p class="mb-0">One day or thirty. The sights get spread across your days so you're not racing from fort to fort.</p>
+            </div>
+            <div class="col-md-4 step">
+                <div class="step-num">3.</div>
+                <h3>Read your plan</h3>
+                <p class="mb-0">Every stop gets a time of day and a crowd estimate, with a nudge when an earlier slot is calmer. Make an account to save it.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== Real numbers ===== -->
+<section class="numbers">
+    <div class="container">
+        <div class="row text-center py-5" data-reveal-group="0.12">
+            <div class="col">
+                <div class="stat-number"><span data-count="{{ stats.cities }}">{{ stats.cities }}</span></div>
+                <div class="stat-label">places to go</div>
+            </div>
+            <div class="col">
+                <div class="stat-number"><span data-count="{{ stats.places }}">{{ stats.places }}</span></div>
+                <div class="stat-label">sights on the map</div>
+            </div>
+            <div class="col">
+                <div class="stat-number"><span data-count="{{ stats.reviews }}">{{ stats.reviews }}</span></div>
+                <div class="stat-label">{% if stats.reviews %}review{{ 's' if stats.reviews != 1 else '' }} from travellers{% else %}reviews so far &mdash; yours could be first{% endif %}</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== Notes ===== -->
+<section class="py-5 my-lg-5">
+    <div class="container">
+        <div class="row align-items-end mb-5" data-reveal>
+            <div class="col-lg-6">
+                <span class="eyebrow">Before you go</span>
+                <h2 class="display-6 mt-2 mb-0">Things worth knowing.</h2>
+            </div>
+        </div>
+        <div class="row g-4 g-lg-5" data-reveal-group="0.12">
+            <div class="col-md-4">
+                <div class="note n1">
+                    <span class="pin"></span>
+                    <p>The Taj Mahal is closed on Fridays. Plan Agra around it.</p>
+                    <small>Agra</small>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="note n2">
+                    <span class="pin"></span>
+                    <p>Rohtang Pass needs a permit, and the road shuts for much of winter. Check before you set off.</p>
+                    <small>Manali</small>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="note n3">
+                    <span class="pin"></span>
+                    <p>Get to Amber Fort when it opens. The tour groups turn up mid-morning.</p>
+                    <small>Jaipur</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
 {% endblock %}

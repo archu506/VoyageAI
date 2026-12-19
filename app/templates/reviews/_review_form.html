@@ -1,0 +1,113 @@
+{# Shared layout for writing / editing a review.
+   Expects: place, form, submit_label; optional block `review_meta` and `review_extra`. #}
+{% extends "base.html" %}
+
+{% block extra_css %}
+<style>
+    .review-wrap { padding: 56px 0 96px; }
+    .review-polaroid {
+        background: var(--card); padding: 14px 14px 18px; border-radius: 4px;
+        box-shadow: 0 18px 40px -18px rgba(31,27,22,.35);
+        transform: rotate(-2.5deg); max-width: 340px; margin: 0 auto;
+    }
+    .review-polaroid img { width: 100%; height: 300px; object-fit: cover; border-radius: 2px; display: block; }
+    .review-polaroid figcaption { font-family: var(--font-hand); font-size: 1.6rem; text-align: center; margin-top: 10px; color: var(--ink-soft); }
+    .review-polaroid .tape {
+        position: absolute; top: -12px; left: 50%; width: 96px; height: 26px; margin-left: -48px;
+        background: rgba(226,166,59,.45); transform: rotate(3deg);
+    }
+    .star-pick { display: inline-flex; gap: 4px; }
+    .star-pick button {
+        border: 0; background: none; padding: 2px; font-size: 2rem; line-height: 1;
+        color: var(--line); cursor: pointer; transition: transform .15s ease, color .15s ease;
+    }
+    .star-pick button.on { color: var(--saffron); }
+    .star-pick button:hover { transform: scale(1.18) rotate(-6deg); }
+    .star-pick button:focus-visible { outline: 2px solid var(--terracotta); outline-offset: 2px; border-radius: 4px; }
+    .star-word { font-family: var(--font-hand); font-size: 1.5rem; color: var(--terracotta); min-height: 1.6rem; }
+    .rating-num { max-width: 110px; }
+    .char-count { font-variant-numeric: tabular-nums; }
+</style>
+{% endblock %}
+
+{% block content %}
+{% from "macros.html" import page_head %}
+{{ page_head(eyebrow_text, heading|safe, note=place.city.name ~ (' · ' ~ place.place_type|lower if place.place_type else '')) }}
+
+<section class="review-wrap">
+    <div class="container">
+        <div class="row g-5 align-items-start">
+            <div class="col-lg-5" data-reveal>
+                <figure class="review-polaroid position-relative">
+                    <span class="tape" aria-hidden="true"></span>
+                    <img class="fade-img" src="{{ get_place_image(place.name, place.place_type, place.city.name) }}" alt="{{ place.name }}">
+                    <figcaption>{{ place.name }}</figcaption>
+                </figure>
+                {% block review_meta %}{% endblock %}
+            </div>
+
+            <div class="col-lg-7" data-reveal>
+                <div class="card p-4 p-md-5">
+                    <form method="POST" novalidate>
+                        {{ form.hidden_tag() }}
+
+                        <label class="form-label fw-semibold d-block" for="rating">How was it?</label>
+                        <div class="d-flex flex-wrap align-items-center gap-3 mb-1">
+                            <div class="star-pick" role="group" aria-label="Pick a rating">
+                                {% for i in range(1, 6) %}
+                                <button type="button" data-v="{{ i }}" aria-label="{{ i }} star{{ 's' if i > 1 }}"><i class="fas fa-star"></i></button>
+                                {% endfor %}
+                            </div>
+                            <span class="star-word" aria-live="polite"></span>
+                        </div>
+                        <div class="d-flex align-items-center gap-2 mb-1">
+                            {{ form.rating(class="form-control rating-num" ~ (" is-invalid" if form.rating.errors else ""), type="number", step="0.5", min="1", max="5", id="rating") }}
+                            <small class="text-muted">out of 5 &mdash; half points are fine</small>
+                        </div>
+                        {% for error in form.rating.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+
+                        <label class="form-label fw-semibold mt-4" for="comment">What should the next person know?</label>
+                        {{ form.comment(class="form-control" ~ (" is-invalid" if form.comment.errors else ""), rows="6", id="comment", maxlength="1000",
+                                        placeholder="Best time to go, what to skip, where the good chai is…") }}
+                        {% for error in form.comment.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                        <div class="d-flex justify-content-between mt-1">
+                            <small class="text-muted">At least 10 characters.</small>
+                            <small class="text-muted char-count"><span id="charCount">0</span> / 1000</small>
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-2 mt-4">
+                            {{ form.submit(value=submit_label, class="btn btn-primary btn-lg px-4") }}
+                            <a href="{{ url_for('reviews.place_reviews', place_id=place.id) }}" class="btn btn-outline-dark btn-lg">Cancel</a>
+                        </div>
+                    </form>
+                    {% block review_extra %}{% endblock %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+(function () {
+    var input = document.getElementById('rating');
+    var stars = document.querySelectorAll('.star-pick button');
+    var word = document.querySelector('.star-word');
+    var words = ['', 'not worth it', 'meh', 'decent', 'really good', 'go, seriously'];
+    function paint(v) {
+        stars.forEach(function (b) { b.classList.toggle('on', +b.dataset.v <= Math.round(v)); });
+        word.textContent = words[Math.round(v)] || '';
+    }
+    stars.forEach(function (b) {
+        b.addEventListener('click', function () { input.value = b.dataset.v; paint(+b.dataset.v); });
+        b.addEventListener('mouseenter', function () { paint(+b.dataset.v); });
+    });
+    document.querySelector('.star-pick').addEventListener('mouseleave', function () { paint(parseFloat(input.value) || 0); });
+    input.addEventListener('input', function () { paint(parseFloat(input.value) || 0); });
+    paint(parseFloat(input.value) || 0);
+
+    var ta = document.getElementById('comment'), cc = document.getElementById('charCount');
+    function count() { cc.textContent = ta.value.length; }
+    ta.addEventListener('input', count); count();
+})();
+</script>
+{% endblock %}

@@ -1,171 +1,171 @@
 {% extends "base.html" %}
+{% from "macros.html" import page_head %}
 
-{% block title %}My Profile - Smart Tourism{% endblock %}
+{% block title %}My Profile — VoyageAI{% endblock %}
+
+{% block extra_css %}
+<style>
+    .me-badge {
+        width: 64px; height: 64px; border-radius: 50%; flex: none;
+        display: grid; place-items: center;
+        background: var(--terracotta); color: #fff;
+        font-family: var(--font-display); font-size: 1.9rem; font-style: italic;
+        box-shadow: 0 0 0 4px var(--paper), 0 0 0 5px var(--line);
+    }
+    .me-stats { display: flex; gap: 40px; flex-wrap: wrap; margin-top: 28px; }
+    .me-stats strong { display: block; font-family: var(--font-display); font-size: 2.2rem; color: var(--ink); line-height: 1; }
+    .me-stats span { font-size: .85rem; color: var(--muted); }
+
+    .section-title { font-size: clamp(1.6rem, 3vw, 2.1rem); margin-bottom: 6px; }
+
+    /* saved trips as tickets */
+    .trip-ticket {
+        display: grid; grid-template-columns: 150px 1fr; background: var(--card);
+        border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden;
+        transition: var(--transition-smooth); height: 100%;
+    }
+    .trip-ticket:hover { transform: translateY(-4px) rotate(-.4deg); box-shadow: var(--shadow-lift); }
+    .trip-ticket .stub { position: relative; background-size: cover; background-position: center; min-height: 180px; }
+    .trip-ticket .stub::after {
+        content: ""; position: absolute; top: 0; bottom: 0; right: -7px; width: 14px;
+        background: radial-gradient(circle at 7px 10px, var(--paper) 5px, transparent 5.5px) 0 0 / 14px 20px repeat-y;
+    }
+    .trip-ticket .body { padding: 20px 22px; border-left: 2px dashed var(--line); }
+    .trip-ticket h3 { font-size: 1.5rem; margin: 0; }
+    .trip-days { font-size: .9rem; }
+    .trip-days li { padding: 3px 0; }
+    .trip-days b { font-weight: 600; color: var(--ink); }
+    @media (max-width: 575px) { .trip-ticket { grid-template-columns: 1fr; } .trip-ticket .stub { min-height: 140px; } .trip-ticket .stub::after { display: none; } }
+
+    /* reviews as journal entries */
+    .entry { position: relative; padding: 22px 0 22px 28px; border-bottom: 1px dashed var(--line); }
+    .entry::before { content: ""; position: absolute; left: 0; top: 30px; width: 10px; height: 10px; border-radius: 50%; background: var(--saffron); }
+    .entry h3 { font-size: 1.3rem; margin: 0; }
+    .entry .stars { color: var(--saffron); font-size: .85rem; letter-spacing: 2px; }
+    .entry blockquote { font-size: 1.02rem; margin: 10px 0 8px; color: var(--ink-soft); }
+
+    .empty-note {
+        background: var(--card); border: 1px dashed var(--line); border-radius: var(--radius-lg);
+        padding: 32px; text-align: center;
+    }
+    .empty-note .scribble { display: block; font-size: 1.6rem; margin-bottom: 8px; }
+</style>
+{% endblock %}
 
 {% block content %}
-<div class="container my-5">
-    <div class="row">
-        <div class="col-lg-3 mb-4">
-            <div class="card">
-                <div class="card-body text-center">
-                    <div class="mb-3">
-                        <i class="fas fa-user-circle" style="font-size: 4rem; color: #667eea;"></i>
-                    </div>
-                    <h5>{{ current_user.username }}</h5>
-                    <p class="text-muted small">{{ current_user.email }}</p>
-                    <p class="text-muted small">
-                        Member since {{ current_user.created_at.strftime('%B %Y') }}
-                    </p>
-                    <hr>
-                    <p class="mb-2">
-                        <strong>{{ total_reviews }}</strong><br>
-                        <small class="text-muted">Total Reviews</small>
-                    </p>
-                    <p class="mb-0">
-                        <strong>{{ saved_trips|length }}</strong><br>
-                        <small class="text-muted">Saved Trips</small>
-                    </p>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-lg-9">
-            <!-- Saved Trips Section -->
-            <div class="card mb-4">
-                <div class="card-header text-white">
-                    <h5 class="mb-0"><i class="fas fa-bookmark"></i> Saved Trips</h5>
-                </div>
-                <div class="card-body">
-                    {% if saved_trips %}
-                        <div class="row">
-                            {% for trip in saved_trips %}
-                                <div class="col-md-6 mb-3">
-                                    <div class="card h-100 border-start border-primary border-4 shadow-sm">
-                                        <div class="card-body">
-                                            <div class="d-flex justify-content-between align-items-center mb-2">
-                                                <h6 class="card-title text-primary mb-0"><i class="fas fa-map-marker-alt"></i> {{ trip.city_name }}</h6>
-                                                <span class="badge bg-secondary">{{ trip.num_days }} Day{% if trip.num_days > 1 %}s{% endif %}</span>
-                                            </div>
-                                            <p class="card-text text-muted small mb-2">
-                                                <i class="far fa-calendar-alt"></i> Saved on {{ trip.created_at.strftime('%B %d, %Y') }}
-                                            </p>
-                                            <p class="card-text small mb-2">
-                                                <strong>Attractions:</strong> {{ trip.get_total_attractions() }} planned
-                                            </p>
-                                            {% set itin_dict = trip.get_itinerary_dict() %}
-                                            {% if itin_dict %}
-                                                <div class="bg-light p-2 rounded small">
-                                                    {% for day_name, day_places in itin_dict.items() %}
-                                                        <div class="fw-bold text-dark mt-1">{{ day_name }}:</div>
-                                                        <ul class="mb-0 ps-3">
-                                                            {% for place_item in day_places %}
-                                                                <li>{{ place_item.place_name }} <span class="text-muted">({{ place_item.place_type }})</span></li>
-                                                            {% endfor %}
-                                                        </ul>
-                                                    {% endfor %}
-                                                </div>
-                                            {% endif %}
-                                        </div>
-                                    </div>
-                                </div>
-                            {% endfor %}
-                        </div>
-                    {% else %}
-                        <div class="alert alert-info mb-0" role="alert">
-                            <i class="fas fa-info-circle"></i> You haven't saved any trips yet.
-                            <a href="{{ url_for('itinerary.plan') }}" class="alert-link">Plan a trip and save it!</a>
-                        </div>
-                    {% endif %}
-                </div>
-            </div>
-
-            <!-- My Reviews Section -->
-            <div class="card">
-                <div class="card-header text-white">
-                    <h5 class="mb-0"><i class="fas fa-star"></i> My Reviews</h5>
-                </div>
-                <div class="card-body">
-                    {% if reviews %}
-                        <div class="list-group">
-                            {% for review in reviews %}
-                                <div class="list-group-item">
-                                    <div class="d-flex w-100 justify-content-between">
-                                        <h6 class="mb-1">{{ review.place.name }}</h6>
-                                        <small>
-                                            <span class="rating">
-                                                {% for i in range(1, 6) %}
-                                                    {% if i <= review.rating %}
-                                                        <i class="fas fa-star"></i>
-                                                    {% else %}
-                                                        <i class="far fa-star"></i>
-                                                    {% endif %}
-                                                {% endfor %}
-                                            </span>
-                                            ({{ review.rating }}/5)
-                                        </small>
-                                    </div>
-                                    <p class="mb-1 text-muted">{{ review.place.city.name }}</p>
-                                    <p class="mb-2">{{ review.comment }}</p>
-                                    <small class="text-muted">
-                                        Reviewed on {{ review.created_at.strftime('%B %d, %Y') }}
-                                        {% if review.updated_at != review.created_at %}
-                                            (Updated {{ review.updated_at.strftime('%B %d, %Y') }})
-                                        {% endif %}
-                                    </small>
-                                    <div class="mt-2">
-                                        <a href="{{ url_for('reviews.edit_review', review_id=review.id) }}" class="btn btn-sm btn-outline-primary">
-                                            <i class="fas fa-edit"></i> Edit
-                                        </a>
-                                        <form method="POST" action="{{ url_for('reviews.delete_review', review_id=review.id) }}" style="display: inline;">
-                                            <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Are you sure?')">
-                                                <i class="fas fa-trash"></i> Delete
-                                            </button>
-                                        </form>
-                                    </div>
-                                </div>
-                                <hr>
-                            {% endfor %}
-                        </div>
-
-                        <!-- Pagination -->
-                        {% if total_pages > 1 %}
-                            <nav class="mt-4">
-                                <ul class="pagination">
-                                    {% if page > 1 %}
-                                        <li class="page-item">
-                                            <a class="page-link" href="{{ url_for('auth.profile', page=page-1) }}">Previous</a>
-                                        </li>
-                                    {% endif %}
-
-                                    {% for p in range(1, total_pages + 1) %}
-                                        {% if p == page %}
-                                            <li class="page-item active">
-                                                <span class="page-link">{{ p }}</span>
-                                            </li>
-                                        {% else %}
-                                            <li class="page-item">
-                                                <a class="page-link" href="{{ url_for('auth.profile', page=p) }}">{{ p }}</a>
-                                            </li>
-                                        {% endif %}
-                                    {% endfor %}
-
-                                    {% if page < total_pages %}
-                                        <li class="page-item">
-                                            <a class="page-link" href="{{ url_for('auth.profile', page=page+1) }}">Next</a>
-                                        </li>
-                                    {% endif %}
-                                </ul>
-                            </nav>
-                        {% endif %}
-                    {% else %}
-                        <div class="alert alert-info" role="alert">
-                            <i class="fas fa-info-circle"></i> You haven't written any reviews yet.
-                            <a href="{{ url_for('itinerary.plan') }}" class="alert-link">Start exploring and leave reviews!</a>
-                        </div>
-                    {% endif %}
-                </div>
-            </div>
+{% call page_head("Your corner", "Hi, <em>%s.</em>"|safe|format(current_user.username),
+                  note="travelling with us since " ~ current_user.created_at.strftime('%B %Y')) %}
+    <div class="me-stats fade-in-up delay-2">
+        <div><strong data-count="{{ saved_trips|length }}">{{ saved_trips|length }}</strong><span>saved trip{{ 's' if saved_trips|length != 1 }}</span></div>
+        <div><strong data-count="{{ total_reviews }}">{{ total_reviews }}</strong><span>review{{ 's' if total_reviews != 1 }} written</span></div>
+        <div class="d-flex align-items-center gap-3">
+            <div class="me-badge" aria-hidden="true">{{ current_user.username[:1]|upper }}</div>
+            <span class="small">{{ current_user.email }}</span>
         </div>
     </div>
-</div>
+{% endcall %}
+
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-4" data-reveal>
+            <div>
+                <span class="eyebrow">Saved trips</span>
+                <h2 class="section-title">Where you're headed</h2>
+            </div>
+            <a href="{{ url_for('itinerary.plan') }}" class="btn btn-outline-dark">Plan another <i class="fas fa-arrow-right ms-1"></i></a>
+        </div>
+
+        {% if saved_trips %}
+        <div class="row g-4" data-reveal-group>
+            {% for trip in saved_trips %}
+            {% set itin = trip.get_itinerary_dict() %}
+            <div class="col-lg-6" data-reveal>
+                <article class="trip-ticket">
+                    <div class="stub" style="background-image: url('{{ get_city_image(trip.city_name) }}');" role="img" aria-label="{{ trip.city_name }}"></div>
+                    <div class="body">
+                        <div class="d-flex justify-content-between align-items-start gap-2">
+                            <div>
+                                <span class="scribble" style="font-size:1.15rem">{{ trip.num_days }} day{{ 's' if trip.num_days != 1 }} in</span>
+                                <h3>{{ trip.city_name }}</h3>
+                            </div>
+                            <span class="tag">{{ trip.get_total_attractions() }} stop{{ 's' if trip.get_total_attractions() != 1 }}</span>
+                        </div>
+                        {% if itin %}
+                        <ul class="list-unstyled trip-days mt-3 mb-3">
+                            {% for day_name, day_places in itin.items() %}
+                            <li><b>{{ day_name }}</b> &mdash; {{ day_places|map(attribute='place_name')|join(', ') }}</li>
+                            {% endfor %}
+                        </ul>
+                        {% endif %}
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                            <small class="text-muted">Saved {{ trip.created_at.strftime('%-d %b %Y') }}</small>
+                            <a class="small fw-semibold" href="{{ url_for('itinerary.plan', city=trip.city_name, days=trip.num_days) }}">Plan it again &rarr;</a>
+                        </div>
+                    </div>
+                </article>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-note" data-reveal>
+            <span class="scribble">nothing saved yet</span>
+            <p class="text-muted mb-3">Make a plan, hit "Save this trip", and it'll wait for you here.</p>
+            <a href="{{ url_for('itinerary.plan') }}" class="btn btn-primary">Plan a trip</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<section class="pb-5">
+    <div class="container">
+        <div class="mb-3" data-reveal>
+            <span class="eyebrow">Your reviews</span>
+            <h2 class="section-title">Notes you've left</h2>
+        </div>
+
+        {% if reviews %}
+        <div data-reveal-group>
+            {% for review in reviews %}
+            <article class="entry" data-reveal>
+                <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                    <div>
+                        <h3><a class="text-reset text-decoration-none" href="{{ url_for('reviews.place_reviews', place_id=review.place.id) }}">{{ review.place.name }}</a></h3>
+                        <small class="text-muted">{{ review.place.city.name }} &middot; {{ review.created_at.strftime('%-d %b %Y') }}{% if review.updated_at and review.updated_at != review.created_at %} &middot; edited{% endif %}</small>
+                    </div>
+                    <span class="stars" aria-label="{{ review.rating }} out of 5">
+                        {% for i in range(1, 6) %}<i class="{{ 'fas' if i <= review.rating|round(0, 'floor') else 'far' }} fa-star"></i>{% endfor %}
+                        <span class="text-muted ms-1">{{ review.rating }}</span>
+                    </span>
+                </div>
+                <blockquote>&ldquo;{{ review.comment }}&rdquo;</blockquote>
+                <div class="d-flex gap-2">
+                    <a href="{{ url_for('reviews.edit_review', review_id=review.id) }}" class="btn btn-sm btn-outline-dark">Edit</a>
+                    <form method="POST" action="{{ url_for('reviews.delete_review', review_id=review.id) }}" class="d-inline">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this review?')">Delete</button>
+                    </form>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+
+        {% if total_pages > 1 %}
+        <nav class="mt-4" aria-label="Review pages">
+            <ul class="pagination">
+                {% if page > 1 %}<li class="page-item"><a class="page-link" href="{{ url_for('auth.profile', page=page-1) }}">&larr; Newer</a></li>{% endif %}
+                {% for p in range(1, total_pages + 1) %}
+                <li class="page-item {{ 'active' if p == page }}">{% if p == page %}<span class="page-link">{{ p }}</span>{% else %}<a class="page-link" href="{{ url_for('auth.profile', page=p) }}">{{ p }}</a>{% endif %}</li>
+                {% endfor %}
+                {% if page < total_pages %}<li class="page-item"><a class="page-link" href="{{ url_for('auth.profile', page=page+1) }}">Older &rarr;</a></li>{% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+        {% else %}
+        <div class="empty-note" data-reveal>
+            <span class="scribble">no reviews yet</span>
+            <p class="text-muted mb-0">Been somewhere on our list? Open any sight and leave a note for the next person.</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
 {% endblock %}

@@ -5,7 +5,7 @@ Separates complex business operations from route handlers.
 
 import requests
 from datetime import datetime
-from sqlalchemy import func, desc
+from sqlalchemy import func, desc, or_
 from flask import current_app
 from app.models import db, User, City, Place, Review
 
@@ -157,7 +157,7 @@ class ReviewService:
             tuple: (Review object, error message or None)
         """
         # Check if place exists
-        place = Place.query.get(place_id)
+        place = db.session.get(Place, place_id)
         if not place:
             return None, 'Place not found'
         
@@ -196,7 +196,7 @@ class ReviewService:
         Returns:
             tuple: (Review object, error message or None)
         """
-        review = Review.query.get(review_id)
+        review = db.session.get(Review, review_id)
         if not review:
             return None, 'Review not found'
         
@@ -222,7 +222,7 @@ class ReviewService:
         Returns:
             tuple: (success: bool, error message or None)
         """
-        review = Review.query.get(review_id)
+        review = db.session.get(Review, review_id)
         if not review:
             return False, 'Review not found'
         
@@ -288,9 +288,14 @@ class CityService:
         Returns:
             Pagination object with cities
         """
+        pattern = f'%{query}%'
         return City.query.filter(
-            City.name.ilike(f'%{query}%')
-        ).paginate(page=page, per_page=per_page)
+            or_(
+                City.name.ilike(pattern),
+                City.country.ilike(pattern),
+                City.places.any(Place.name.ilike(pattern)),
+            )
+        ).order_by(City.name).paginate(page=page, per_page=per_page)
     
     @staticmethod
     def get_city_with_places(city_name):
@@ -300,7 +305,9 @@ class CityService:
         Returns:
             dict: City data with enriched place information
         """
-        city = City.query.filter_by(name=city_name).first()
+        city = City.query.filter(
+            func.lower(City.name) == (city_name or '').strip().lower()
+        ).first()
         if not city:
             return None
         
@@ -310,6 +317,7 @@ class CityService:
                 'id': place.id,
                 'name': place.name,
                 'type': place.place_type,
+                'place_type': place.place_type,
                 'description': place.description,
                 'average_rating': place.get_average_rating(),
                 'review_count': place.get_review_count()
@@ -322,3 +330,14 @@ class CityService:
             'country': city.country,
             'places': places_data
         }
+
+
+from .crowd_predictor import CrowdPredictor
+
+__all__ = [
+    'WeatherService',
+    'ItineraryService',
+    'ReviewService',
+    'CityService',
+    'CrowdPredictor'
+]

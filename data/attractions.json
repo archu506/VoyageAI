@@ -1,0 +1,60 @@
+{
+  "Jaipur": {
+    "lat": 26.9124,
+    "lon": 75.7873,
+    "description": "The regal Pink City of Rajasthan, renowned for magnificent hilltop forts, ornate royal palaces, and vibrant artisan bazaars.",
+    "attractions": [
+      {"name": "Amber Fort", "type": "heritage", "description": "Majestic hilltop fort-palace with sprawling marble courtyards and intricate mirror mosaics.", "indoor": 0.2, "physical_intensity": 8, "best_time": "morning", "aqi_sensitive": true, "weather_sensitive": true},
+      {"name": "Hawa Mahal", "type": "heritage", "description": "The Palace of Winds with 953 honeycomb windows designed for royal ladies to view city life.", "indoor": 0.0, "physical_intensity": 5, "best_time": "morning", "aqi_sensitive": true, "weather_sensitive": true},
+      {"name": "City Palace", "type": "heritage", "description": "Sprawling royal residence blending Rajput and Mughal architecture, housing rich museums.", "indoor": 0.6, "physical_intensity": 4, "best_time": "afternoon", "aqi_sensitive": false, "weather_sensitive": false},
+      {"name": "Jantar Mantar", "type": "heritage", "description": "UNESCO World Heritage 18th-century astronomical observatory with the world's largest stone sundial.", "indoor": 0.1, "physical_intensity": 6, "best_time": "morning", "aqi_sensitive": true, "weather_sensitive": true},
+      {"name": "Nahargarh Fort", "type": "adventure", "description": "Perched on the Aravalli hills offering panoramic sunset views across the entire Jaipur skyline.", "indoor": 0.0, "physical_intensity": 9, "best_time": "morning", "aqi_sensitive": true, "weather_sensitive": true},
+      {"name": "Chokhi Dhani", "type": "cultural", "description": "Authentic Rajasthani village resort showcasing folk dances, camel rides, and traditional thali dining.", "indoor": 0.4, "physical_intensity": 3, "best_time": "evening", "aqi_sensitive": false, "weather_sensitive": false}
+    ]
+  },
+  "Goa": {
+    "lat": 15.2993,
+    "lon": 73.8243,
+    "description": "India's premier coastal haven, celebrated for golden sun-drenched beaches, Portuguese colonial architecture, and lively nightlife.",
+    "attractions": [
+      {"name": "Baga Beach", "type": "beach", "description": "Vibrant beach famous for water sports, beach shacks, golden sands, and electrifying evening vibes.", "indoor": 0.0, "physical_intensity": 4, "best_time": "morning", "aqi_sensitive": true, "weather_sensitive": true},
+      {"name": "Calangute Beach", "type": "beach", "description": "The Queen of Beaches with expansive shores, sun loungers, and lively seaside cafes.", "indoor": 0.0, "physical_intensity": 3, "best_time": "afternoon", "aqi_sensitive": true, "weather_sensitive": true},
+      {"name": "Fort Aguada", "type": "heritage", "description": "Well-preserved 17th-century Portuguese fortress and lighthouse guarding the Mandovi river mouth.", "indoor": 0.3, "physical_intensity": 7, "best_time": "morning", "aqi_sensitive": false, "weather_sensitive": true},
+      {"name": "Dudhsagar Falls", "type": "adventure", "description": "Four-tiered majestic waterfall cascading over 300 meters amidst lush Western Ghats rainforests.", "indoor": 0.0, "physical_intensity": 8, "best_time": "morning", "aqi_sensitive": true, "weather_sensitive": true},
+      {"name": "Basilica of Bom Jesus", "type": "heritage", "description": "UNESCO World Heritage Baroque landmark enshrining the sacred relics of St. Francis Xavier.", "indoor": 0.9, "physical_intensity": 2, "best_time": "afternoon", "aqi_sensitive": false, "weather_sensitive": false}
+    ]
+  },
+  "Agra": {
+    "lat": 27.1767,
+    "lon": 78.0081,
+    "description": "Historic jewel of the Mughal Empire on the banks of the Yamuna, home to the legendary Taj Mahal and awe-inspiring red sandstone monuments.",
+    "attractions": [
+      {"name": "Taj Mahal", "type": "heritage", "description": "An eternal monument to love, crafted in shimmering white Makrana marble by Emperor Shah Jahan.", "indoor": 0.1, "physical_intensity": 5, "best_time": "morning", "aqi_sensitive": true, "weather_sensitive": true},
+      {"name": "Agra Fort", "type": "heritage", "description": "Massive red-sandstone fortress palace of the Mughal emperors with sweeping views of the Taj.", "indoor": 0.3, "physical_intensity": 6, "best_time": "afternoon", "aqi_sensitive": false, "weather_sensitive": true},
+      {"name": "Fatehpur Sikri", "type": "heritage", "description": "Akbar's ghost city of red sandstone pavilions, grand archways, and the soaring Buland Darwaza.", "indoor": 0.2, "physical_intensity": 7, "best_time": "morning", "aqi_sensitive": true, "weather_sensitive": true},
+      {"name": "Mehtab Bagh", "type": "nature", "description": "Moonlight garden complex across the river offering the most magical sunset view of the Taj Mahal.", "indoor": 0.0, "physical_intensity": 3, "best_time": "evening", "aqi_sensitive": true, "weather_sensitive": false}
+    ]
+  },
+  "Kerala": {
+    "lat": 9.4981,
+    "lon": 76.3388,
+    "description": "God's Own Country, famed for serene tropical backwaters, emerald tea plantations of Munnar, and peaceful Ayurvedic retreats.",
+    "attractions": [
+      {"name": "Alleppey Backwaters", "type": "nature", "description": "Glide through tranquil palm-fringed canals on traditional luxury thatched houseboats.", "indoor": 0.4, "physical_intensity": 2, "best_time": "morning", "aqi_sensitive": false, "weather_sensitive": true},
+      {"name": "Munnar Tea Gardens", "type": "nature", "description": "Rolling hills blanketed in velvety green tea estates and misty mountain viewpoints.", "indoor": 0.0, "physical_intensity": 6, "best_time": "morning", "aqi_sensitive": false, "weather_sensitive": true},
+      {"name": "Fort Kochi", "type": "heritage", "description": "Charming colonial port with iconic Chinese fishing nets, boutique spice warehouses, and art cafes.", "indoor": 0.2, "physical_intensity": 4, "best_time": "evening", "aqi_sensitive": false, "weather_sensitive": false},
+      {"name": "Periyar Wildlife Sanctuary", "type": "adventure", "description": "Protected tiger and elephant sanctuary situated around the picturesque Periyar Lake.", "indoor": 0.0, "physical_intensity": 7, "best_time": "morning", "aqi_sensitive": false, "weather_sensitive": true}
+    ]
+  },
+  "Manali": {
+    "lat": 32.2432,
+    "lon": 77.1892,
+    "description": "High-altitude Himalayan paradise nestled in the Beas River valley, renowned for snow-clad peaks, pine forests, and adventure sports.",
+    "attractions": [
+      {"name": "Solang Valley", "type": "adventure", "description": "Thrilling adventure hub for paragliding, zorbing, skiing, and panoramic mountain panoramas.", "indoor": 0.0, "physical_intensity": 8, "best_time": "morning", "aqi_sensitive": false, "weather_sensitive": true},
+      {"name": "Rohtang Pass", "type": "adventure", "description": "Breathtaking mountain pass at 3,978m offering spectacular year-round snow landscapes.", "indoor": 0.0, "physical_intensity": 9, "best_time": "morning", "aqi_sensitive": false, "weather_sensitive": true},
+      {"name": "Hadimba Temple", "type": "heritage", "description": "16th-century wooden pagoda temple tucked inside a dense, mystical cedar forest.", "indoor": 0.5, "physical_intensity": 3, "best_time": "afternoon", "aqi_sensitive": false, "weather_sensitive": false},
+      {"name": "Old Manali Village", "type": "cultural", "description": "Bohemian cobblestone streets lined with wooden chalets, apple orchards, and live music cafes.", "indoor": 0.2, "physical_intensity": 5, "best_time": "evening", "aqi_sensitive": false, "weather_sensitive": false}
+    ]
+  }
+}

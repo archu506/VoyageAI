@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block extra_css %}
+<style>
+    .auth-wrap { min-height: calc(100vh - 80px); }
+    .auth-photo { position: relative; overflow: hidden; min-height: 320px; }
+    .auth-photo > .photo-hero-bg { position: absolute; inset: 0; background-size: cover; background-position: center; }
+    .auth-photo .photo-hero-bg::after {
+        content: ""; position: absolute; inset: 0;
+        background: linear-gradient(180deg, rgba(31,27,22,0) 40%, rgba(31,27,22,.75) 100%);
+    }
+    .auth-photo figcaption {
+        position: absolute; left: 36px; right: 36px; bottom: 32px; z-index: 2;
+        color: #fff; font-family: var(--font-hand); font-size: 2rem; line-height: 1.15;
+        transform: rotate(-2deg);
+    }
+    .auth-photo figcaption small { display: block; font-family: var(--font-body); font-size: .8rem; opacity: .75; transform: none; margin-top: 8px; letter-spacing: .06em; text-transform: uppercase; }
+    .auth-form { max-width: 440px; width: 100%; padding: 56px 24px; }
+    .auth-form h1 { font-size: clamp(2.2rem, 4vw, 3rem); }
+    .auth-form .form-label { font-weight: 600; font-size: .9rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row g-0 auth-wrap">
+    <figure class="col-lg-6 auth-photo m-0 d-none d-lg-block">
+        <div class="photo-hero-bg kenburns" style="background-image: url('{% block auth_photo %}{% endblock %}');"></div>
+        <figcaption class="fade-in-up delay-2">{% block auth_caption %}{% endblock %}</figcaption>
+    </figure>
+    <div class="col-lg-6 d-flex align-items-center justify-content-center">
+        <div class="auth-form">
+            <span class="eyebrow fade-in-up">{% block auth_eyebrow %}{% endblock %}</span>
+            <h1 class="rise-lines mt-2 mb-2"><span class="line"><span>{% block auth_title %}{% endblock %}</span></span></h1>
+            <p class="text-muted mb-4 fade-in-up delay-1">{% block auth_sub %}{% endblock %}</p>
+            <div class="fade-in-up delay-2">
+                {% block auth_form %}{% endblock %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

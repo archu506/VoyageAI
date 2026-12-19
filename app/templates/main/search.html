@@ -1,71 +1,85 @@
 {% extends "base.html" %}
+{% from "macros.html" import page_head %}
 
-{% block title %}Search Cities - Smart Tourism{% endblock %}
+{% block title %}Search — VoyageAI{% endblock %}
+
+{% block extra_css %}
+<style>
+    .search-bar {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        max-width: 640px;
+        background: var(--card);
+        border: 1.5px solid var(--line);
+        border-radius: var(--radius-full);
+        padding: 6px 6px 6px 22px;
+        box-shadow: var(--shadow-soft);
+        transition: border-color .25s ease, box-shadow .25s ease;
+    }
+    .search-bar:focus-within { border-color: var(--terracotta); box-shadow: 0 0 0 4px rgba(194,82,45,.14); }
+    .search-bar .form-control { border: none; background: transparent; box-shadow: none; padding: 10px 4px; }
+    .search-bar .btn { border-radius: var(--radius-full); padding: 10px 26px; }
+</style>
+{% endblock %}
 
 {% block content %}
+{% call page_head('Search', 'Looking for <em>somewhere?</em>', 'Type a city or a sight. Searching "fort" or "beach" works too.') %}
+    <form method="POST" class="search-bar mt-4 fade-in-up delay-2" role="search">
+        {{ form.hidden_tag() }}
+        <i class="fas fa-magnifying-glass text-muted"></i>
+        {{ form.search_query(class="form-control" ~ (" is-invalid" if form.search_query.errors else ""), placeholder="Jaipur, Taj Mahal, beach…", autocomplete="off", **{"aria-label": "Search destinations and sights"}) }}
+        <button class="btn btn-primary" type="submit">Search</button>
+    </form>
+    {% if form.search_query.errors %}
+        <div class="text-danger small mt-2">{% for error in form.search_query.errors %}{{ error }}{% endfor %}</div>
+    {% endif %}
+{% endcall %}
+
 <div class="container my-5">
-    <h1 class="mb-4"><i class="fas fa-search"></i> Search Cities</h1>
-
-    <div class="row mb-5">
-        <div class="col-lg-6 ms-auto me-auto">
-            <form method="POST">
-                {{ form.hidden_tag() }}
-                <div class="input-group input-group-lg">
-                    {% if form.search_query.errors %}
-                        {{ form.search_query(class="form-control is-invalid", placeholder="Search for a city...") }}
-                        <div class="invalid-feedback d-block w-100">
-                            {% for error in form.search_query.errors %}
-                                {{ error }}
-                            {% endfor %}
-                        </div>
-                    {% else %}
-                        {{ form.search_query(class="form-control", placeholder="Search for a city...") }}
-                    {% endif %}
-                    <button class="btn btn-primary" type="submit">
-                        <i class="fas fa-search"></i> Search
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- Results -->
+    <!-- Results Section -->
     {% if query %}
-        <h3 class="mb-4">
-            {% if results.items %}
-                Results for "{{ query }}" ({{ results.total }} found)
-            {% else %}
-                No results for "{{ query }}"
-            {% endif %}
-        </h3>
+        <div class="d-flex align-items-center justify-content-between mb-4 pb-2 border-bottom">
+            <h2 class="h3 mb-0">
+                {% if results and results.items %}
+                    {{ results.total }} result{{ 's' if results.total != 1 else '' }} for <em>&ldquo;{{ query }}&rdquo;</em>
+                {% else %}
+                    Nothing for <em>&ldquo;{{ query }}&rdquo;</em>
+                {% endif %}
+            </h2>
+            <a href="{{ url_for('main.search') }}" class="btn btn-sm btn-outline-secondary">Clear</a>
+        </div>
 
-        {% if results.items %}
-            <div class="row g-4">
+        {% if results and results.items %}
+            <div class="row g-4" data-reveal-group="0.08">
                 {% for city in results.items %}
-                    <div class="col-lg-6">
-                        <div class="card">
-                            <div class="card-body">
-                                <h5 class="card-title">{{ city.name }}</h5>
-                                {% if city.country %}
-                                    <p class="card-text text-muted small">
-                                        <i class="fas fa-globe"></i> {{ city.country }}
-                                    </p>
-                                {% endif %}
-                                {% if city.description %}
-                                    <p class="card-text">{{ city.description[:150] }}...</p>
-                                {% endif %}
-                                <p class="card-text">
-                                    <small class="text-muted">
-                                        <i class="fas fa-map-pin"></i> {{ city.places|length }} attractions
-                                    </small>
+                    <div class="col-md-6 col-lg-4">
+                        <div class="dest-card h-100 d-flex flex-column" data-tilt="3">
+                            <div class="dest-image-wrapper">
+                                <img src="{{ get_city_image(city.name) }}" alt="{{ city.name }}" class="fade-img" loading="lazy">
+                                <div class="dest-image-overlay"></div>
+                                <div class="dest-badge-top">
+                                    <span class="badge-glass">
+                                        {{ city.places|length }} sights
+                                    </span>
+                                </div>
+                                <div class="dest-meta-bottom">
+                                    <h3 class="dest-title">{{ city.name }}</h3>
+                                    <small class="text-white-50">{{ city.country or 'India' }}</small>
+                                </div>
+                            </div>
+
+                            <div class="p-4 d-flex flex-column flex-grow-1">
+                                <p class="text-muted small mb-4 flex-grow-1">
+                                    {{ city.description if city.description else 'Discover the vibrant sights and iconic landmarks.' }}
                                 </p>
-                                
-                                <div class="d-flex gap-2 mt-3">
-                                    <a href="{{ url_for('itinerary.city_details', city_name=city.name) }}" class="btn btn-sm btn-outline-primary">
-                                        <i class="fas fa-eye"></i> View
+
+                                <div class="d-flex gap-2 pt-2 border-top">
+                                    <a href="{{ url_for('itinerary.city_details', city_name=city.name) }}" class="btn btn-sm btn-outline-primary flex-grow-1">
+                                        See the sights
                                     </a>
-                                    <a href="{{ url_for('itinerary.plan') }}" class="btn btn-sm btn-primary">
-                                        <i class="fas fa-calendar"></i> Plan Trip
+                                    <a href="{{ url_for('itinerary.plan', city=city.name) }}" class="btn btn-sm btn-primary flex-grow-1">
+                                        Plan {{ city.name }} <i class="fas fa-arrow-right ms-1"></i>
                                     </a>
                                 </div>
                             </div>
@@ -76,49 +90,61 @@
 
             <!-- Pagination -->
             {% if results.pages > 1 %}
-                <nav aria-label="Page navigation" class="mt-5">
+                <nav class="mt-5">
                     <ul class="pagination justify-content-center">
                         {% if results.has_prev %}
                             <li class="page-item">
-                                <a class="page-link" href="{{ url_for('main.search', search_query=query, page=results.prev_num) }}">Previous</a>
+                                <a class="page-link" href="{{ url_for('main.search', search_query=query, page=results.prev_num) }}"><i class="fas fa-chevron-left"></i></a>
                             </li>
                         {% endif %}
-
                         {% for page_num in results.iter_pages() %}
                             {% if page_num %}
-                                {% if page_num == results.page %}
-                                    <li class="page-item active">
-                                        <span class="page-link">{{ page_num }}</span>
-                                    </li>
-                                {% else %}
-                                    <li class="page-item">
-                                        <a class="page-link" href="{{ url_for('main.search', search_query=query, page=page_num) }}">{{ page_num }}</a>
-                                    </li>
-                                {% endif %}
-                            {% else %}
-                                <li class="page-item disabled"><span class="page-link">...</span></li>
+                                <li class="page-item {% if page_num == results.page %}active{% endif %}">
+                                    <a class="page-link" href="{{ url_for('main.search', search_query=query, page=page_num) }}">{{ page_num }}</a>
+                                </li>
                             {% endif %}
                         {% endfor %}
-
                         {% if results.has_next %}
                             <li class="page-item">
-                                <a class="page-link" href="{{ url_for('main.search', search_query=query, page=results.next_num) }}">Next</a>
+                                <a class="page-link" href="{{ url_for('main.search', search_query=query, page=results.next_num) }}"><i class="fas fa-chevron-right"></i></a>
                             </li>
                         {% endif %}
                     </ul>
                 </nav>
             {% endif %}
         {% else %}
-            <div class="alert alert-info" role="alert">
-                <i class="fas fa-info-circle"></i> No cities found. Try a different search term.
-                <a href="{{ url_for('main.index') }}" class="alert-link">Browse all destinations</a>
+            <div class="text-center py-5" data-reveal>
+                <p class="scribble fs-2 mb-2">hmm, we don't know that one (yet)</p>
+                <p class="text-muted mb-4">We only cover five places for now. Try one of these:</p>
+                <div class="d-flex gap-2 justify-content-center flex-wrap">
+                    <a href="{{ url_for('itinerary.city_details', city_name='Jaipur') }}" class="btn btn-sm btn-outline-primary">Explore Jaipur</a>
+                    <a href="{{ url_for('itinerary.city_details', city_name='Goa') }}" class="btn btn-sm btn-outline-primary">Explore Goa</a>
+                    <a href="{{ url_for('itinerary.city_details', city_name='Agra') }}" class="btn btn-sm btn-outline-primary">Explore Agra</a>
+                </div>
             </div>
         {% endif %}
     {% else %}
-        <div class="text-center">
-            <a href="{{ url_for('main.index') }}" class="btn btn-lg btn-outline-primary">
-                <i class="fas fa-home"></i> Browse All Destinations
-            </a>
+        <!-- Suggestions Grid when no search performed yet -->
+        <div class="mb-4">
+            <span class="eyebrow mb-3">Or just browse</span>
+            <div class="row g-4 mt-1" data-reveal-group="0.08">
+                {% for name, tag in [('Jaipur', 'forts and pink sandstone'), ('Goa', 'beaches and old churches'), ('Agra', 'the Taj, and a lot more'), ('Kerala', 'backwaters and tea hills'), ('Manali', 'mountains and cold air')] %}
+                    <div class="col-md-4 col-sm-6">
+                        <a href="{{ url_for('itinerary.city_details', city_name=name) }}" class="text-decoration-none">
+                            <div class="dest-card" data-tilt="3">
+                                <div class="dest-image-wrapper" style="height: 200px;">
+                                    <img src="{{ get_city_image(name) }}" alt="{{ name }}" class="fade-img" loading="lazy">
+                                    <div class="dest-image-overlay"></div>
+                                    <div class="dest-meta-bottom">
+                                        <h4 class="dest-title fs-5 mb-0">{{ name }}</h4>
+                                        <small class="text-white-50 fst-italic">{{ tag }}</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                {% endfor %}
+            </div>
         </div>
     {% endif %}
 </div>

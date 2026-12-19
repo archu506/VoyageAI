@@ -1,123 +1,133 @@
 {% extends "base.html" %}
 
-{% block title %}{{ city.name }} - Smart Tourism{% endblock %}
+{% block title %}{{ city.name }} — sights, reviews and a plan — VoyageAI{% endblock %}
+
+{% block extra_css %}
+<style>
+    .city-hero { min-height: 520px; display: flex; align-items: flex-end; color: #fff; }
+    .city-hero .photo-hero-bg::after {
+        content: ""; position: absolute; inset: 0;
+        background: linear-gradient(180deg, rgba(31,27,22,.1) 0%, rgba(31,27,22,.25) 45%, rgba(31,27,22,.88) 100%);
+    }
+    .city-hero h1 { color: #fff; font-size: clamp(3.4rem, 10vw, 7.5rem); line-height: .9; margin: 10px 0 18px; }
+    .city-hero .lead { color: rgba(255,255,255,.9); max-width: 640px; text-shadow: 0 1px 10px rgba(0,0,0,.4); }
+    .city-hero .breadcrumb a { color: rgba(255,255,255,.7); text-decoration: none; }
+
+    .facts { display: flex; flex-wrap: wrap; gap: 40px; }
+    .fact b { display: block; font-family: var(--font-display); font-size: 2.4rem; font-weight: 600; color: var(--ink); line-height: 1; }
+    .fact span { font-size: .85rem; color: var(--muted); }
+
+    .sight {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        transition: transform .5s var(--ease-out), box-shadow .5s ease;
+    }
+    .sight:hover { box-shadow: var(--shadow-lift); }
+    .sight-photo { position: relative; height: 220px; overflow: hidden; background: var(--paper-2); }
+    .sight-photo img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease-out), opacity .8s ease, filter .8s ease; }
+    .sight:hover .sight-photo img { transform: scale(1.07); }
+    .sight-photo .tag { position: absolute; top: 14px; left: 14px; }
+    .sight-body { padding: 22px 22px 20px; display: flex; flex-direction: column; flex: 1; }
+    .sight h3 { font-size: 1.45rem; margin-bottom: 8px; }
+    .sight-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 16px; margin-top: auto; border-top: 1px dashed var(--line); }
+    .sight-foot a.link { font-weight: 600; text-decoration: none; color: var(--ink); }
+    .sight-foot a.link:hover { color: var(--terracotta); }
+</style>
+{% endblock %}
 
 {% block content %}
-<div class="container my-5">
-    <!-- Breadcrumb -->
-    <nav aria-label="breadcrumb" class="mb-4">
-        <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Home</a></li>
-            <li class="breadcrumb-item active">{{ city.name }}</li>
-        </ol>
-    </nav>
-
-    <!-- Header -->
-    <div class="mb-5">
-        <h1 class="display-4">{{ city.name }}</h1>
-        {% if city.country %}
-            <p class="lead text-muted">
-                <i class="fas fa-globe"></i> {{ city.country }}
-            </p>
-        {% endif %}
-        {% if city.description %}
-            <p class="lead">{{ city.description }}</p>
-        {% endif %}
+<section class="photo-hero city-hero">
+    <div class="photo-hero-bg kenburns" style="background-image: url('{{ get_city_image(city.name) }}');"></div>
+    <div class="container position-relative pb-5 pt-5">
+        <nav aria-label="breadcrumb" class="fade-in-up">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Home</a></li>
+                <li class="breadcrumb-item"><a href="{{ url_for('main.featured') }}">Destinations</a></li>
+                <li class="breadcrumb-item active text-white" aria-current="page">{{ city.name }}</li>
+            </ol>
+        </nav>
+        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-end gap-4">
+            <div>
+                <h1 class="rise-lines"><span class="line"><span>{{ city.name }}</span></span></h1>
+                <p class="lead mb-0 fade-in-up delay-2">{{ city.description }}</p>
+            </div>
+            <a href="{{ url_for('itinerary.plan', city=city.name) }}" class="btn btn-glow-gold btn-lg px-4 fade-in-up delay-3 flex-shrink-0">
+                Plan {{ city.name }} <i class="fas fa-arrow-right ms-2"></i>
+            </a>
+        </div>
     </div>
+</section>
 
-    <!-- Weather -->
-    {% if weather %}
-        <div class="row mb-5">
-            <div class="col-lg-4">
-                <div class="card">
-                    <div class="card-body text-center">
-                        <h5 class="card-title">Current Weather</h5>
-                        <h3>{{ weather.temperature }}°C</h3>
-                        <p class="text-muted text-capitalize">{{ weather.description }}</p>
-                        <p class="small text-muted">
-                            Feels like {{ weather.feels_like }}°C<br>
-                            Humidity {{ weather.humidity }}%
-                        </p>
+<div class="container my-5">
+    <div class="row g-4 align-items-center mb-5 pb-4" style="border-bottom: 1px solid var(--line);">
+        <div class="col-lg-7" data-reveal>
+            <div class="facts">
+                <div class="fact"><b data-count="{{ city.places|length }}">{{ city.places|length }}</b><span>sights to see</span></div>
+                <div class="fact"><b data-count="{{ city.places|sum(attribute='review_count') }}">{{ city.places|sum(attribute='review_count') }}</b><span>traveller reviews</span></div>
+                <div class="fact"><b>{{ city.country or 'India' }}</b><span>country</span></div>
+            </div>
+        </div>
+        {% if weather %}
+            <div class="col-lg-5" data-reveal="right">
+                <div class="card p-4 d-flex flex-row align-items-center gap-3">
+                    <i class="fas fa-cloud-sun fs-1 text-primary"></i>
+                    <div>
+                        <div class="text-muted small text-uppercase" style="letter-spacing: .1em;">Weather right now</div>
+                        <div class="h4 mb-0">{{ weather.temperature }}°C, {{ weather.description|lower }}</div>
+                        <small class="text-muted">Feels like {{ weather.feels_like }}°C &middot; humidity {{ weather.humidity }}%</small>
                     </div>
                 </div>
             </div>
-        </div>
-    {% endif %}
+        {% endif %}
+    </div>
 
-    <!-- Attractions Grid -->
-    <h2 class="mb-4">
-        <i class="fas fa-map-pin"></i> Attractions ({{ city.places|length }})
-    </h2>
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4" data-reveal>
+        <div>
+            <span class="eyebrow">What to see</span>
+            <h2 class="display-6 mt-2 mb-0">The sights</h2>
+        </div>
+        <span class="scribble">tap one for reviews &rarr;</span>
+    </div>
 
     {% if city.places %}
-        <div class="row g-4">
+        <div class="row g-4" data-reveal-group="0.08">
             {% for place in city.places %}
-                <div class="col-lg-6 col-xl-4">
-                    <div class="card h-100">
-                        <div class="card-body">
-                            <h5 class="card-title">{{ place.name }}</h5>
-                            
-                            {% if place.type %}
-                                <p class="card-text">
-                                    <span class="badge bg-info">{{ place.type }}</span>
-                                </p>
-                            {% endif %}
-
-                            {% if place.description %}
-                                <p class="card-text text-muted small">{{ place.description }}</p>
-                            {% endif %}
-
-                            <!-- Rating Section -->
-                            <div class="mb-3 pb-3 border-bottom">
+                <div class="col-md-6 col-lg-4">
+                    <article class="sight" data-tilt="3">
+                        <a href="{{ url_for('reviews.place_reviews', place_id=place.id) }}" class="sight-photo d-block">
+                            <img src="{{ get_place_image(place.name, place.place_type, city.name) }}" alt="{{ place.name }}" class="fade-img" loading="lazy">
+                            {% if place.place_type %}<span class="tag tag-dark">{{ place.place_type|capitalize }}</span>{% endif %}
+                        </a>
+                        <div class="sight-body">
+                            <h3>{{ place.name }}</h3>
+                            {% if place.description %}<p class="text-muted small mb-3">{{ place.description }}</p>{% endif %}
+                            <div class="sight-foot">
                                 {% if place.average_rating > 0 %}
-                                    <div class="rating mb-2">
-                                        {% for i in range(1, 6) %}
-                                            {% if i <= place.average_rating %}
-                                                <i class="fas fa-star"></i>
-                                            {% else %}
-                                                <i class="far fa-star"></i>
-                                            {% endif %}
-                                        {% endfor %}
-                                    </div>
-                                    <p class="small mb-0">
-                                        <strong>{{ place.average_rating }}/5</strong> ({{ place.review_count }} reviews)
-                                    </p>
+                                    <span class="small"><i class="fas fa-star stars me-1"></i><strong class="text-dark">{{ place.average_rating }}</strong> <span class="text-muted">({{ place.review_count }})</span></span>
                                 {% else %}
-                                    <p class="small text-muted">No reviews yet</p>
+                                    <span class="small text-muted">No reviews yet</span>
                                 {% endif %}
-                            </div>
-
-                            <!-- Actions -->
-                            <div class="d-flex gap-2 flex-wrap">
-                                <a href="{{ url_for('reviews.place_reviews', place_id=place.id) }}" class="btn btn-sm btn-outline-primary flex-grow-1">
-                                    <i class="fas fa-comments"></i> Reviews
-                                </a>
-                                {% if current_user.is_authenticated %}
-                                    <a href="{{ url_for('reviews.add_review', place_id=place.id) }}" class="btn btn-sm btn-outline-success flex-grow-1">
-                                        <i class="fas fa-pen"></i> Review
-                                    </a>
-                                {% else %}
-                                    <a href="{{ url_for('auth.login') }}" class="btn btn-sm btn-outline-success flex-grow-1">
-                                        <i class="fas fa-pen"></i> Review
-                                    </a>
-                                {% endif %}
+                                <span class="d-flex gap-3">
+                                    <a class="link small" href="{{ url_for('reviews.place_reviews', place_id=place.id) }}">Reviews</a>
+                                    {% if current_user.is_authenticated %}
+                                        <a class="link small" href="{{ url_for('reviews.add_review', place_id=place.id) }}">Rate it</a>
+                                    {% else %}
+                                        <a class="link small" href="{{ url_for('auth.login', next=url_for('reviews.add_review', place_id=place.id)) }}">Log in to rate</a>
+                                    {% endif %}
+                                </span>
                             </div>
                         </div>
-                    </div>
+                    </article>
                 </div>
             {% endfor %}
         </div>
     {% else %}
-        <div class="alert alert-info">
-            <i class="fas fa-info-circle"></i> No attractions found for this city yet.
-        </div>
+        <p class="scribble">no sights added for {{ city.name }} yet</p>
     {% endif %}
-
-    <!-- Call to Action -->
-    <div class="mt-5 text-center">
-        <a href="{{ url_for('itinerary.plan') }}" class="btn btn-lg btn-primary">
-            <i class="fas fa-calendar"></i> Plan a Trip to {{ city.name }}
-        </a>
-    </div>
 </div>
 {% endblock %}

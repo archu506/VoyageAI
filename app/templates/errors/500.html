@@ -1,17 +1,15 @@
 {% extends "base.html" %}
 
-{% block title %}Server Error - Smart Tourism{% endblock %}
+{% block title %}500 — VoyageAI{% endblock %}
 
 {% block content %}
-<div class="container my-5">
-    <div class="text-center">
-        <h1 class="display-1">500</h1>
-        <h2 class="mb-4">Server Error</h2>
-        <p class="lead mb-4 text-muted">Something went wrong on our end. Please try again later.</p>
-        
-        <a href="{{ url_for('main.index') }}" class="btn btn-lg btn-primary">
-            <i class="fas fa-home"></i> Back to Home
-        </a>
+<div class="container py-5 my-lg-5 text-center">
+    <p class="display-1 mb-0 rise-lines" style="font-family: var(--font-display); font-style: italic; color: var(--terracotta); font-size: clamp(6rem, 18vw, 11rem); line-height: 1;"><span class="line"><span>500</span></span></p>
+    <h1 class="h2 mt-3 fade-in-up">Something broke on our end.</h1>
+    <p class="text-muted mx-auto fade-in-up delay-1" style="max-width: 460px;">It's not you. Give it a moment and try again.</p>
+    <div class="d-flex gap-2 justify-content-center flex-wrap mt-4 fade-in-up delay-2">
+        <a href="{{ url_for('main.index') }}" class="btn btn-outline-primary">Back home</a>
+        <a href="{{ url_for('itinerary.plan') }}" class="btn btn-primary">Plan a trip <i class="fas fa-arrow-right ms-1"></i></a>
     </div>
 </div>
 {% endblock %}

@@ -1,82 +1,79 @@
 {% extends "base.html" %}
+{% from "macros.html" import page_head %}
 
-{% block title %}Featured Destinations - Smart Tourism{% endblock %}
+{% block title %}Destinations — VoyageAI{% endblock %}
+
+{% block extra_css %}
+<style>
+    .spread { padding: 56px 0; border-bottom: 1px solid var(--line); }
+    .spread:last-child { border-bottom: none; }
+    .spread-photo {
+        position: relative;
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        height: 420px;
+        box-shadow: var(--shadow-lift);
+        display: block;
+    }
+    .spread-photo img { position: absolute; left: 0; top: -7.5%; width: 100%; height: 115%; object-fit: cover; will-change: transform; }
+    .spread-num {
+        font-family: var(--font-display);
+        font-style: italic;
+        font-size: 1.1rem;
+        color: var(--terracotta);
+    }
+    .spread h2 { font-size: clamp(2.4rem, 5vw, 3.6rem); margin: 6px 0 16px; }
+    .spread-sights { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0 28px; }
+    .spread-rating { font-family: var(--font-display); font-size: 1.1rem; color: var(--ink); }
+    @media (max-width: 991px) { .spread-photo { height: 300px; } }
+</style>
+{% endblock %}
 
 {% block content %}
-<div class="container my-5">
-    <h1 class="mb-4 text-center">
-        <i class="fas fa-star"></i> Featured Destinations
-    </h1>
+{{ page_head('Destinations', 'Where you can <em>go.</em>', 'Five places, each with its own sights, photos and traveller reviews. More will come when we know them well enough to recommend.') }}
 
+<div class="container">
     {% if cities %}
-        <div class="row g-4">
-            {% for city in cities %}
-                <div class="col-lg-6 col-xl-4">
-                    <div class="card h-100">
-                        <div class="card-header text-white">
-                            <h5 class="mb-0">{{ city.name }}</h5>
+        {% for city in cities %}
+            {% set ns = namespace(total=0, count=0) %}
+            {% for place in city.places %}
+                {% if place.get_average_rating() > 0 %}
+                    {% set ns.total = ns.total + place.get_average_rating() %}
+                    {% set ns.count = ns.count + 1 %}
+                {% endif %}
+            {% endfor %}
+            <section class="spread">
+                <div class="row align-items-center g-4 g-lg-5 {% if loop.index is even %}flex-lg-row-reverse{% endif %}">
+                    <div class="col-lg-7" data-reveal="{{ 'right' if loop.index is even else 'left' }}">
+                        <a href="{{ url_for('itinerary.city_details', city_name=city.name) }}" class="spread-photo" aria-label="Explore {{ city.name }}">
+                            <img src="{{ get_city_image(city.name) }}" alt="{{ city.name }}" class="fade-img" loading="lazy" data-parallax="0.08">
+                        </a>
+                    </div>
+                    <div class="col-lg-5" data-reveal>
+                        <span class="spread-num">No. {{ '%02d'|format(loop.index) }} &middot; {{ city.country or 'India' }}</span>
+                        <h2>{{ city.name }}</h2>
+                        <p class="mb-0">{{ city.description or '' }}</p>
+
+                        <div class="spread-sights">
+                            {% for place in city.places[:5] %}<span class="tag">{{ place.name }}</span>{% endfor %}
+                            {% if city.places|length > 5 %}<span class="tag">+{{ city.places|length - 5 }} more</span>{% endif %}
                         </div>
-                        <div class="card-body">
-                            {% if city.country %}
-                                <p class="text-muted small mb-3">
-                                    <i class="fas fa-globe"></i> {{ city.country }}
-                                </p>
+
+                        <div class="d-flex flex-wrap align-items-center gap-3">
+                            <a href="{{ url_for('itinerary.city_details', city_name=city.name) }}" class="btn btn-outline-primary">See the sights</a>
+                            <a href="{{ url_for('itinerary.plan', city=city.name) }}" class="btn btn-primary">Plan {{ city.name }} <i class="fas fa-arrow-right ms-1"></i></a>
+                            {% if ns.count > 0 %}
+                                <span class="spread-rating ms-lg-2"><i class="fas fa-star stars me-1"></i>{{ (ns.total / ns.count)|round(1) }} <small class="text-muted">avg. rating</small></span>
                             {% endif %}
-
-                            {% if city.description %}
-                                <p class="card-text">{{ city.description[:150] }}...</p>
-                            {% endif %}
-
-                            <p class="card-text">
-                                <small class="text-muted">
-                                    <i class="fas fa-map-pin"></i> {{ city.places|length }} attractions
-                                </small>
-                            </p>
-
-                            <!-- Average Ratings -->
-                            {% if city.places %}
-                                {% set ns = namespace(total=0) %}
-                                {% for place in city.places %}{% set ns.total = ns.total + place.get_average_rating() %}{% endfor %}
-                                {% set avg_rating = (ns.total / city.places|length)|round(1) %}
-                                {% if avg_rating > 0 %}
-                                    <p class="mb-3">
-                                        <strong>Community Rating:</strong> 
-                                        <span class="rating">
-                                            {% for i in range(1, 6) %}
-                                                {% if i <= avg_rating %}
-                                                    <i class="fas fa-star"></i>
-                                                {% else %}
-                                                    <i class="far fa-star"></i>
-                                                {% endif %}
-                                            {% endfor %}
-                                        </span>
-                                    </p>
-                                {% endif %}
-                            {% endif %}
-
-                            <div class="d-flex gap-2">
-                                <a href="{{ url_for('itinerary.city_details', city_name=city.name) }}" class="btn btn-sm btn-outline-primary flex-grow-1">
-                                    <i class="fas fa-eye"></i> View
-                                </a>
-                                <a href="{{ url_for('itinerary.plan') }}" class="btn btn-sm btn-primary flex-grow-1">
-                                    <i class="fas fa-calendar"></i> Plan
-                                </a>
-                            </div>
                         </div>
                     </div>
                 </div>
-            {% endfor %}
-        </div>
+            </section>
+        {% endfor %}
     {% else %}
-        <div class="alert alert-info text-center">
-            <p>No featured destinations yet. Check back soon!</p>
+        <div class="text-center py-5">
+            <p class="scribble">nothing here yet &mdash; check back soon</p>
         </div>
     {% endif %}
-
-    <div class="text-center mt-5">
-        <a href="{{ url_for('main.index') }}" class="btn btn-lg btn-outline-primary">
-            <i class="fas fa-home"></i> View All Destinations
-        </a>
-    </div>
 </div>
 {% endblock %}
