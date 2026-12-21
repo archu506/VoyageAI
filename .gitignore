@@ -27,7 +27,7 @@ MANIFEST
 venv/
 ENV/
 env/
-.venv
+.venv/
 
 # IDE
 .vscode/
@@ -49,6 +49,7 @@ env/
 *.sqlite
 *.sqlite3
 instance/
+itineraries/
 
 # Logs
 logs/

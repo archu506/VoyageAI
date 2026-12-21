@@ -1,193 +1,227 @@
 {% extends "base.html" %}
 
-{% block title %}{{ place.name }} Reviews - Smart Tourism{% endblock %}
+{% block title %}{{ place.name }} Reviews — VoyageAI{% endblock %}
+
+{% block extra_css %}
+<style>
+    .place-hero {
+        position: relative;
+        min-height: 340px;
+        display: flex;
+        align-items: flex-end;
+        background-position: center;
+        background-size: cover;
+    }
+    .place-hero::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, rgba(31, 27, 22, 0.25) 0%, rgba(31, 27, 22, 0.9) 100%);
+    }
+    .place-hero .breadcrumb-item + .breadcrumb-item::before { color: rgba(255, 255, 255, 0.5); }
+    .rating-big { font-size: 3rem; font-weight: 800; line-height: 1; color: var(--ink); font-family: var(--font-display); }
+    .stars { color: var(--saffron); letter-spacing: 2px; }
+    .review-card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 20px 22px;
+        transition: box-shadow 0.2s ease;
+    }
+    .review-card:hover { box-shadow: 0 10px 30px -12px rgba(31, 27, 22, 0.18); }
+    .review-avatar {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        color: #fff;
+        background: var(--terracotta);
+        flex-shrink: 0;
+    }
+    .review-actions .btn { min-width: 96px; }
+</style>
+{% endblock %}
 
 {% block content %}
-<div class="container my-5">
-    <!-- Breadcrumb -->
-    <nav aria-label="breadcrumb" class="mb-4">
-        <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Home</a></li>
-            <li class="breadcrumb-item"><a href="{{ url_for('itinerary.city_details', city_name=place.city.name) }}">{{ place.city.name }}</a></li>
-            <li class="breadcrumb-item active">{{ place.name }}</li>
-        </ol>
-    </nav>
+{% set avg = place.get_average_rating() %}
+{% set count = place.get_review_count() %}
 
-    <div class="row">
-        <!-- Attraction Info -->
-        <div class="col-lg-4 mb-4">
-            <div class="card sticky-top" style="top: 20px;">
-                <div class="card-body">
-                    <h5 class="card-title">{{ place.name }}</h5>
-                    <p class="text-muted small">
-                        <i class="fas fa-map-marker-alt"></i> {{ place.city.name }}
-                    </p>
-                    {% if place.place_type %}
-                        <p><span class="badge bg-info">{{ place.place_type }}</span></p>
-                    {% endif %}
-                    
-                    <!-- Rating Summary -->
-                    <div class="my-3 p-3 bg-light rounded">
-                        <h6 class="mb-2">Overall Rating</h6>
-                        {% if place.get_average_rating() > 0 %}
-                            <div class="rating mb-2">
+<!-- Place Hero -->
+<section class="place-hero" style="background-image: url('{{ get_place_image(place.name, place.place_type, place.city.name) }}');">
+    <div class="container position-relative py-5 text-white">
+        <nav aria-label="breadcrumb" class="mb-3">
+            <ol class="breadcrumb bg-transparent p-0 mb-0">
+                <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}" class="text-white-50 text-decoration-none">Home</a></li>
+                <li class="breadcrumb-item"><a href="{{ url_for('itinerary.city_details', city_name=place.city.name) }}" class="text-white-50 text-decoration-none">{{ place.city.name }}</a></li>
+                <li class="breadcrumb-item text-white active" aria-current="page">{{ place.name }}</li>
+            </ol>
+        </nav>
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3">
+            <div>
+                {% if place.place_type %}
+                    <span class="tag tag-dark mb-2">{{ place.place_type|capitalize }}</span>
+                {% endif %}
+                <h1 class="display-5 fw-bold text-white mb-1">{{ place.name }}</h1>
+                <p class="mb-0" style="color: rgba(255,255,255,0.85);">
+                    <i class="fas fa-location-dot me-1"></i> {{ place.city.name }}, {{ place.city.country or 'India' }}
+                </p>
+            </div>
+            <a href="{{ url_for('itinerary.plan', city=place.city.name) }}" class="btn btn-glow-gold btn-lg px-4">
+                Plan {{ place.city.name }} <i class="fas fa-arrow-right ms-1"></i>
+            </a>
+        </div>
+    </div>
+</section>
+
+<div class="container my-5">
+    <div class="row g-4">
+        <!-- Summary -->
+        <div class="col-lg-4">
+            <div class="card p-4 sticky-lg-top" style="top: 100px;">
+                <h5 class="fw-bold mb-3">Traveler Rating</h5>
+                {% if avg > 0 %}
+                    <div class="d-flex align-items-center gap-3 mb-2">
+                        <span class="rating-big">{{ avg }}</span>
+                        <div>
+                            <div class="stars">
                                 {% for i in range(1, 6) %}
-                                    {% if i <= place.get_average_rating() %}
-                                        <i class="fas fa-star"></i>
-                                    {% else %}
-                                        <i class="far fa-star"></i>
-                                    {% endif %}
+                                    <i class="{% if i <= avg %}fas fa-star{% elif i - 0.5 <= avg %}fas fa-star-half-stroke{% else %}far fa-star{% endif %}"></i>
                                 {% endfor %}
                             </div>
-                            <p class="mb-0">
-                                <strong>{{ place.get_average_rating() }}/5</strong><br>
-                                <small class="text-muted">{{ place.get_review_count() }} reviews</small>
-                            </p>
-                        {% else %}
-                            <p class="text-muted small">No reviews yet</p>
-                        {% endif %}
+                            <small class="text-muted">{{ count }} review{{ '' if count == 1 else 's' }}</small>
+                        </div>
                     </div>
+                {% else %}
+                    <p class="text-muted mb-3">No ratings yet. Share how your visit went.</p>
+                {% endif %}
 
-                    <!-- Action Button -->
-                    {% if current_user.is_authenticated %}
-                        {% if user_review %}
-                            <a href="{{ url_for('reviews.edit_review', review_id=user_review.id) }}" class="btn btn-primary w-100">
-                                <i class="fas fa-edit"></i> Update My Review
-                            </a>
-                        {% else %}
-                            <a href="{{ url_for('reviews.add_review', place_id=place.id) }}" class="btn btn-primary w-100">
-                                <i class="fas fa-pen"></i> Write a Review
-                            </a>
-                        {% endif %}
+                {% if place.description %}
+                    <p class="small text-muted border-top pt-3 mt-2 mb-3">{{ place.description }}</p>
+                {% endif %}
+
+                {% if current_user.is_authenticated %}
+                    {% if user_review %}
+                        <a href="{{ url_for('reviews.edit_review', review_id=user_review.id) }}" class="btn btn-primary w-100">
+                            <i class="fas fa-pen-to-square me-1"></i> Update My Review
+                        </a>
                     {% else %}
-                        <a href="{{ url_for('auth.login', next=url_for('reviews.add_review', place_id=place.id)) }}" class="btn btn-primary w-100">
-                            <i class="fas fa-pen"></i> Write a Review
+                        <a href="{{ url_for('reviews.add_review', place_id=place.id) }}" class="btn btn-primary w-100">
+                            <i class="fas fa-pen me-1"></i> Write a Review
                         </a>
                     {% endif %}
-                </div>
+                {% else %}
+                    <a href="{{ url_for('auth.login', next=url_for('reviews.add_review', place_id=place.id)) }}" class="btn btn-primary w-100">
+                        <i class="fas fa-pen me-1"></i> Log In to Write a Review
+                    </a>
+                {% endif %}
+                <a href="{{ url_for('itinerary.city_details', city_name=place.city.name) }}" class="btn btn-outline-primary w-100 mt-2">
+                    <i class="fas fa-compass me-1"></i> More in {{ place.city.name }}
+                </a>
             </div>
         </div>
 
         <!-- Reviews -->
         <div class="col-lg-8">
-            <div class="card mb-4">
-                <div class="card-header text-white">
-                    <h5 class="mb-0"><i class="fas fa-comments"></i> Reviews ({{ reviews.total }})</h5>
-                </div>
-                <div class="card-body">
-                    <!-- Filter Form -->
-                    <form method="GET" class="mb-4">
-                        <div class="row g-2">
-                            <div class="col-md-6">
-                                <label for="min_rating" class="form-label">Minimum Rating</label>
-                                <select name="min_rating" id="min_rating" class="form-select form-select-sm">
-                                    <option value="">All Ratings</option>
-                                    <option value="4" {% if min_rating == 4.0 %}selected{% endif %}>4+ Stars</option>
-                                    <option value="3" {% if min_rating == 3.0 %}selected{% endif %}>3+ Stars</option>
-                                    <option value="2" {% if min_rating == 2.0 %}selected{% endif %}>2+ Stars</option>
-                                    <option value="1" {% if min_rating == 1.0 %}selected{% endif %}>1+ Stars</option>
-                                </select>
-                            </div>
-                            <div class="col-md-6">
-                                <label for="sort_by" class="form-label">Sort By</label>
-                                <select name="sort_by" id="sort_by" class="form-select form-select-sm">
-                                    <option value="recent" {% if sort_by == 'recent' %}selected{% endif %}>Most Recent</option>
-                                    <option value="highest" {% if sort_by == 'highest' %}selected{% endif %}>Highest Rated</option>
-                                    <option value="lowest" {% if sort_by == 'lowest' %}selected{% endif %}>Lowest Rated</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="mt-2">
-                            <button type="submit" class="btn btn-sm btn-outline-primary">
-                                <i class="fas fa-filter"></i> Filter
-                            </button>
-                        </div>
-                    </form>
-
-                    {% if reviews.items %}
-                        <div class="reviews-list">
-                            {% for review in reviews.items %}
-                                <div class="review-item border-bottom pb-3 mb-3">
-                                    <div class="d-flex justify-content-between align-items-start mb-2">
-                                        <div>
-                                            <h6 class="mb-1">{{ review.author.username }}</h6>
-                                            <small class="text-muted">
-                                                {{ review.created_at.strftime('%B %d, %Y') }}
-                                                {% if review.updated_at != review.created_at %}
-                                                    <br><em>(Updated {{ review.updated_at.strftime('%B %d, %Y') }})</em>
-                                                {% endif %}
-                                            </small>
-                                        </div>
-                                        <div class="rating">
-                                            {% for i in range(1, 6) %}
-                                                {% if i <= review.rating %}
-                                                    <i class="fas fa-star"></i>
-                                                {% else %}
-                                                    <i class="far fa-star"></i>
-                                                {% endif %}
-                                            {% endfor %}
-                                        </div>
-                                    </div>
-                                    <p class="mb-2">{{ review.rating }}/5</p>
-                                    <p class="mb-2">{{ review.comment }}</p>
-                                    
-                                    {% if current_user.is_authenticated and current_user.id == review.user_id %}
-                                        <div class="btn-group btn-group-sm" role="group">
-                                            <a href="{{ url_for('reviews.edit_review', review_id=review.id) }}" class="btn btn-outline-primary">
-                                                <i class="fas fa-edit"></i> Edit
-                                            </a>
-                                            <form method="POST" action="{{ url_for('reviews.delete_review', review_id=review.id) }}" style="display: inline;">
-                                                <button type="submit" class="btn btn-outline-danger" onclick="return confirm('Delete this review?')">
-                                                    <i class="fas fa-trash"></i> Delete
-                                                </button>
-                                            </form>
-                                        </div>
-                                    {% endif %}
-                                </div>
-                            {% endfor %}
-                        </div>
-
-                        <!-- Pagination -->
-                        {% if reviews.pages > 1 %}
-                            <nav class="mt-4">
-                                <ul class="pagination">
-                                    {% if reviews.has_prev %}
-                                        <li class="page-item">
-                                            <a class="page-link" href="{{ url_for('reviews.place_reviews', place_id=place.id, page=reviews.prev_num, min_rating=min_rating, sort_by=sort_by) }}">Previous</a>
-                                        </li>
-                                    {% endif %}
-
-                                    {% for page_num in reviews.iter_pages() %}
-                                        {% if page_num %}
-                                            {% if page_num == reviews.page %}
-                                                <li class="page-item active">
-                                                    <span class="page-link">{{ page_num }}</span>
-                                                </li>
-                                            {% else %}
-                                                <li class="page-item">
-                                                    <a class="page-link" href="{{ url_for('reviews.place_reviews', place_id=place.id, page=page_num, min_rating=min_rating, sort_by=sort_by) }}">{{ page_num }}</a>
-                                                </li>
-                                            {% endif %}
-                                        {% else %}
-                                            <li class="page-item disabled"><span class="page-link">...</span></li>
-                                        {% endif %}
-                                    {% endfor %}
-
-                                    {% if reviews.has_next %}
-                                        <li class="page-item">
-                                            <a class="page-link" href="{{ url_for('reviews.place_reviews', place_id=place.id, page=reviews.next_num, min_rating=min_rating, sort_by=sort_by) }}">Next</a>
-                                        </li>
-                                    {% endif %}
-                                </ul>
-                            </nav>
-                        {% endif %}
-                    {% else %}
-                        <div class="alert alert-info" role="alert">
-                            <i class="fas fa-info-circle"></i> No reviews yet. Be the first to review!
-                        </div>
-                    {% endif %}
-                </div>
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+                <h3 class="fw-bold mb-0">Reviews <span class="text-muted fw-normal">({{ reviews.total }})</span></h3>
+                <form method="GET" class="d-flex gap-2">
+                    <select name="min_rating" class="form-select form-select-sm" style="min-width: 130px;" aria-label="Minimum rating" onchange="this.form.submit()">
+                        <option value="">All ratings</option>
+                        {% for r in [4, 3, 2, 1] %}
+                            <option value="{{ r }}" {% if min_rating == r %}selected{% endif %}>{{ r }}+ stars</option>
+                        {% endfor %}
+                    </select>
+                    <select name="sort_by" class="form-select form-select-sm" style="min-width: 150px;" aria-label="Sort reviews" onchange="this.form.submit()">
+                        <option value="recent" {% if sort_by == 'recent' %}selected{% endif %}>Most recent</option>
+                        <option value="highest" {% if sort_by == 'highest' %}selected{% endif %}>Highest rated</option>
+                        <option value="lowest" {% if sort_by == 'lowest' %}selected{% endif %}>Lowest rated</option>
+                    </select>
+                    <noscript><button type="submit" class="btn btn-sm btn-outline-primary">Apply</button></noscript>
+                </form>
             </div>
+
+            {% if reviews.items %}
+                <div class="d-flex flex-column gap-3">
+                    {% for review in reviews.items %}
+                        <article class="review-card">
+                            <div class="d-flex justify-content-between align-items-start gap-3 mb-2">
+                                <div class="d-flex align-items-center gap-3">
+                                    <span class="review-avatar">{{ review.author.username[0]|upper }}</span>
+                                    <div>
+                                        <div class="fw-semibold">{{ review.author.username }}</div>
+                                        <small class="text-muted">
+                                            {{ review.created_at.strftime('%B %d, %Y') }}
+                                            {% if review.updated_at and (review.updated_at - review.created_at).total_seconds() > 60 %}
+                                                · edited {{ review.updated_at.strftime('%B %d, %Y') }}
+                                            {% endif %}
+                                        </small>
+                                    </div>
+                                </div>
+                                <div class="stars text-nowrap" title="{{ review.rating }} out of 5">
+                                    {% for i in range(1, 6) %}
+                                        <i class="{% if i <= review.rating %}fas fa-star{% elif i - 0.5 <= review.rating %}fas fa-star-half-stroke{% else %}far fa-star{% endif %}"></i>
+                                    {% endfor %}
+                                    <span class="text-muted small ms-1">{{ review.rating }}</span>
+                                </div>
+                            </div>
+                            <p class="mb-0 mt-2">{{ review.comment }}</p>
+
+                            {% if current_user.is_authenticated and current_user.id == review.user_id %}
+                                <div class="review-actions d-flex gap-2 mt-3">
+                                    <a href="{{ url_for('reviews.edit_review', review_id=review.id) }}" class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-pen-to-square me-1"></i> Edit
+                                    </a>
+                                    <form method="POST" action="{{ url_for('reviews.delete_review', review_id=review.id) }}" class="m-0">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this review?')">
+                                            <i class="fas fa-trash me-1"></i> Delete
+                                        </button>
+                                    </form>
+                                </div>
+                            {% endif %}
+                        </article>
+                    {% endfor %}
+                </div>
+
+                {% if reviews.pages > 1 %}
+                    <nav class="mt-4" aria-label="Review pages">
+                        <ul class="pagination">
+                            {% if reviews.has_prev %}
+                                <li class="page-item">
+                                    <a class="page-link" href="{{ url_for('reviews.place_reviews', place_id=place.id, page=reviews.prev_num, min_rating=min_rating, sort_by=sort_by) }}">Previous</a>
+                                </li>
+                            {% endif %}
+                            {% for page_num in reviews.iter_pages() %}
+                                {% if page_num %}
+                                    {% if page_num == reviews.page %}
+                                        <li class="page-item active"><span class="page-link">{{ page_num }}</span></li>
+                                    {% else %}
+                                        <li class="page-item">
+                                            <a class="page-link" href="{{ url_for('reviews.place_reviews', place_id=place.id, page=page_num, min_rating=min_rating, sort_by=sort_by) }}">{{ page_num }}</a>
+                                        </li>
+                                    {% endif %}
+                                {% else %}
+                                    <li class="page-item disabled"><span class="page-link">…</span></li>
+                                {% endif %}
+                            {% endfor %}
+                            {% if reviews.has_next %}
+                                <li class="page-item">
+                                    <a class="page-link" href="{{ url_for('reviews.place_reviews', place_id=place.id, page=reviews.next_num, min_rating=min_rating, sort_by=sort_by) }}">Next</a>
+                                </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                {% endif %}
+            {% else %}
+                <div class="review-card text-center py-5">
+                    <i class="far fa-comments fa-2x text-primary mb-3"></i>
+                    <h5 class="fw-bold">{% if min_rating %}No reviews match this filter{% else %}No reviews yet{% endif %}</h5>
+                    <p class="text-muted mb-0">{% if min_rating %}Try showing all ratings.{% else %}Be the first to share your experience of {{ place.name }}.{% endif %}</p>
+                </div>
+            {% endif %}
         </div>
     </div>
 </div>

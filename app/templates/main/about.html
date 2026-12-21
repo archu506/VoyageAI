@@ -1,89 +1,106 @@
 {% extends "base.html" %}
+{% from "macros.html" import page_head %}
 
-{% block title %}About Us - Smart Tourism{% endblock %}
+{% block title %}About — VoyageAI{% endblock %}
+
+{% block extra_css %}
+<style>
+    .story { font-size: 1.15rem; line-height: 1.8; }
+    .story p:first-child::first-letter {
+        float: left;
+        font-family: var(--font-display);
+        font-size: 4.4rem;
+        line-height: .8;
+        padding: 6px 10px 0 0;
+        color: var(--terracotta);
+    }
+    .strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .strip figure { margin: 0; }
+    .strip img { width: 100%; height: 230px; object-fit: cover; border-radius: var(--radius-md); }
+    .strip figcaption { font-family: var(--font-hand); font-size: 1.25rem; color: var(--muted); margin-top: 4px; }
+    .strip figure:nth-child(even) { margin-top: 40px; }
+    @media (max-width: 767px) { .strip { grid-template-columns: 1fr 1fr; } .strip figure:nth-child(even) { margin-top: 0; } }
+
+    .col-rule { border-left: 2px solid var(--ink); padding-left: 22px; }
+    .col-rule h3 { font-size: 1.35rem; }
+    .not-list li { padding: 12px 0; border-bottom: 1px dashed var(--line); display: flex; gap: 12px; }
+    .not-list li:last-child { border-bottom: none; }
+    .not-list i { color: var(--rose); margin-top: 5px; }
+    .stack span { display: inline-block; margin: 0 8px 8px 0; }
+</style>
+{% endblock %}
 
 {% block content %}
-<div class="container my-5">
-    <h1 class="mb-4 text-center">About Smart Tourism</h1>
+{{ page_head('About', 'A small planner, <em>made with care.</em>', note='hello, and thanks for stopping by') }}
 
-    <div class="row">
-        <div class="col-lg-8 ms-auto me-auto">
-            <div class="card mb-4">
-                <div class="card-body">
-                    <h5 class="card-title">Our Mission</h5>
-                    <p>
-                        Smart Tourism is dedicated to helping travelers plan their perfect trip with intelligent itineraries
-                        and real, honest reviews from the community. We believe that informed travelers make the best journeys.
-                    </p>
-                    <p>
-                        Our platform combines advanced algorithms with human experiences to create personalized travel plans
-                        that maximize your time and help you discover hidden gems along the way.
-                    </p>
-                </div>
+<div class="container my-5 py-lg-4">
+    <div class="row g-5">
+        <div class="col-lg-7 story" data-reveal>
+            <p>
+                Most trip planners hand you a list of forty "top things to do" and leave the hard part to you:
+                fitting them into actual days, working out when each place is busiest, and deciding what to skip.
+                VoyageAI tries to do that part.
+            </p>
+            <p>
+                It covers five places in India for now: Jaipur, Goa, Agra, Kerala and Manali. That's on purpose.
+                It's better to describe a few places properly than to say something thin about everywhere.
+            </p>
+            <p class="mb-0">
+                You choose a place and a number of days. You get a plan with a time of day for each stop, a rough
+                idea of how crowded it will be, the current weather, and reviews from people who've been.
+            </p>
+        </div>
+        <div class="col-lg-5" data-reveal="right">
+            <div class="card p-4">
+                <span class="eyebrow mb-3">Honestly, it doesn't…</span>
+                <ul class="list-unstyled not-list mb-0">
+                    <li><i class="fas fa-xmark"></i><span>book hotels, trains or tickets;</span></li>
+                    <li><i class="fas fa-xmark"></i><span>know about festivals or one-off closures on your dates;</span></li>
+                    <li><i class="fas fa-xmark"></i><span>count crowds live. The crowd levels are estimates from time of day, day of the week, weather and the type of place.</span></li>
+                </ul>
             </div>
+        </div>
+    </div>
 
-            <div class="card mb-4">
-                <div class="card-body">
-                    <h5 class="card-title">Features</h5>
-                    <div class="row">
-                        <div class="col-md-6">
-                            <ul class="list-unstyled">
-                                <li class="mb-2">
-                                    <i class="fas fa-calendar-check text-primary"></i>
-                                    <strong>Smart Itineraries</strong> - AI-powered trip planning
-                                </li>
-                                <li class="mb-2">
-                                    <i class="fas fa-comments text-success"></i>
-                                    <strong>Community Reviews</strong> - Real feedback from travelers
-                                </li>
-                                <li class="mb-2">
-                                    <i class="fas fa-cloud-sun text-warning"></i>
-                                    <strong>Live Weather</strong> - Current conditions for your destination
-                                </li>
-                            </ul>
-                        </div>
-                        <div class="col-md-6">
-                            <ul class="list-unstyled">
-                                <li class="mb-2">
-                                    <i class="fas fa-star text-warning"></i>
-                                    <strong>Star Ratings</strong> - Easy-to-read ratings from the community
-                                </li>
-                                <li class="mb-2">
-                                    <i class="fas fa-search text-info"></i>
-                                    <strong>Advanced Search</strong> - Find your perfect destination
-                                </li>
-                                <li class="mb-2">
-                                    <i class="fas fa-user-circle text-secondary"></i>
-                                    <strong>User Accounts</strong> - Save your reviews and trips
-                                </li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
+    <div class="strip my-5 py-lg-4" data-reveal-group="0.1">
+        <figure><img src="{{ url_for('static', filename='img/places/amber-fort.jpg') }}" alt="Amber Fort" class="fade-img" loading="lazy"><figcaption>Amber Fort</figcaption></figure>
+        <figure><img src="{{ url_for('static', filename='img/places/basilica-of-bom-jesus.jpg') }}" alt="Basilica of Bom Jesus" class="fade-img" loading="lazy"><figcaption>Bom Jesus, Goa</figcaption></figure>
+        <figure><img src="{{ url_for('static', filename='img/places/fatehpur-sikri.jpg') }}" alt="Fatehpur Sikri" class="fade-img" loading="lazy"><figcaption>Fatehpur Sikri</figcaption></figure>
+        <figure><img src="{{ url_for('static', filename='img/places/hadimba-temple.jpg') }}" alt="Hadimba Temple" class="fade-img" loading="lazy"><figcaption>Hadimba Temple</figcaption></figure>
+    </div>
+
+    <div class="row g-5 mb-5" data-reveal-group="0.12">
+        <div class="col-md-4 col-rule">
+            <h3>Days, not lists</h3>
+            <p class="text-muted mb-0">Sights are shared out across your days, each with a morning, afternoon or evening slot.</p>
+        </div>
+        <div class="col-md-4 col-rule">
+            <h3>Quieter hours</h3>
+            <p class="text-muted mb-0">If a stop is likely to be packed, the plan tells you when it's usually calmer.</p>
+        </div>
+        <div class="col-md-4 col-rule">
+            <h3>People who went</h3>
+            <p class="text-muted mb-0">Anyone with an account can rate a sight and leave a note for the next traveller.</p>
+        </div>
+    </div>
+
+    <div class="card p-4 p-lg-5" data-reveal>
+        <div class="row g-4 align-items-center">
+            <div class="col-lg-5">
+                <span class="eyebrow">Under the hood</span>
+                <h2 class="h3 mt-2 mb-0">How it's built</h2>
             </div>
-
-            <div class="card mb-4">
-                <div class="card-body">
-                    <h5 class="card-title">Technology Stack</h5>
-                    <p>Built with modern, scalable technologies:</p>
-                    <ul class="list-unstyled">
-                        <li class="mb-2"><strong>Backend:</strong> Flask (Python)</li>
-                        <li class="mb-2"><strong>Database:</strong> SQLAlchemy ORM with SQLite/PostgreSQL</li>
-                        <li class="mb-2"><strong>Frontend:</strong> Bootstrap 5, HTML5, JavaScript</li>
-                        <li class="mb-2"><strong>APIs:</strong> OpenWeatherMap API for real-time weather</li>
-                    </ul>
-                </div>
-            </div>
-
-            <div class="card">
-                <div class="card-body">
-                    <h5 class="card-title">Get In Touch</h5>
-                    <p>Have questions or suggestions? We'd love to hear from you!</p>
-                    <p>
-                        <i class="fas fa-envelope"></i> <strong>Email:</strong> info@smarttourism.com<br>
-                        <i class="fas fa-phone"></i> <strong>Phone:</strong> +1 (555) 123-4567
-                    </p>
-                </div>
+            <div class="col-lg-7 stack">
+                <span class="tag">Flask</span>
+                <span class="tag">SQLAlchemy</span>
+                <span class="tag">Flask-Login</span>
+                <span class="tag">Flask-WTF (CSRF)</span>
+                <span class="tag">Bootstrap 5</span>
+                <span class="tag">OpenWeather API</span>
+                <span class="tag">Wikimedia Commons photos</span>
+                <p class="small text-muted mt-2 mb-0">
+                    The code is <a href="https://github.com/aswinrochj/VoyageAI" target="_blank" rel="noopener">on GitHub</a>.
+                </p>
             </div>
         </div>
     </div>

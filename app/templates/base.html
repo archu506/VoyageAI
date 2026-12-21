@@ -3,286 +3,148 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Smart Tourism Planner{% endblock %}</title>
+    <title>{% block title %}VoyageAI — Day-by-day trip plans for India{% endblock %}</title>
+    <meta name="description" content="Plan a few days in Jaipur, Goa, Agra, Kerala or Manali: a day-by-day plan with the quiet hours marked, the weather, and reviews from other travellers.">
+    <script>document.documentElement.classList.add('js');</script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,400..700,0..100,0..1;1,9..144,400..700,0..100,0..1&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        :root {
-            --primary: #667eea;
-            --secondary: #764ba2;
-            --success: #48bb78;
-            --danger: #f56565;
-            --light-bg: #f7fafc;
-        }
-
-        body {
-            background-color: var(--light-bg);
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
-
-        .navbar {
-            background: linear-gradient(90deg, var(--primary), var(--secondary));
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-        }
-
-        .navbar-brand {
-            font-weight: 700;
-            font-size: 1.5rem;
-        }
-
-        .nav-link {
-            transition: all 0.3s ease;
-        }
-
-        .nav-link:hover {
-            color: #f1f5f9 !important;
-            transform: translateY(-2px);
-        }
-
-        .hero {
-            background: linear-gradient(135deg, var(--primary), var(--secondary));
-            color: white;
-            padding: 80px 0;
-            text-align: center;
-        }
-
-        .hero h1 {
-            font-weight: 700;
-            font-size: 3rem;
-            margin-bottom: 20px;
-        }
-
-        .hero p {
-            font-size: 1.2rem;
-            margin-bottom: 30px;
-        }
-
-        .btn-primary {
-            background: linear-gradient(90deg, var(--primary), var(--secondary));
-            border: none;
-            padding: 10px 30px;
-            font-weight: 600;
-            transition: all 0.3s ease;
-        }
-
-        .btn-primary:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
-            background: linear-gradient(90deg, var(--primary), var(--secondary));
-            color: white;
-        }
-
-        .card {
-            border: none;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-            transition: all 0.3s ease;
-            height: 100%;
-        }
-
-        .card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
-        }
-
-        .card-header {
-            background: linear-gradient(90deg, var(--primary), var(--secondary));
-            color: white;
-            border: none;
-        }
-
-        .rating {
-            color: #fbbf24;
-            font-size: 1.1rem;
-        }
-
-        .badge-rating {
-            background: linear-gradient(90deg, var(--primary), var(--secondary));
-            padding: 5px 12px;
-            border-radius: 20px;
-        }
-
-        .footer {
-            background: #1a202c;
-            color: white;
-            padding: 40px 0;
-            margin-top: 60px;
-        }
-
-        .form-control:focus {
-            border-color: var(--primary);
-            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
-        }
-
-        .form-check-input:checked {
-            background-color: var(--primary);
-            border-color: var(--primary);
-        }
-
-        .alert {
-            border: none;
-            border-radius: 8px;
-        }
-
-        .alert-success {
-            background-color: #d4edda;
-            color: #155724;
-        }
-
-        .alert-danger {
-            background-color: #f8d7da;
-            color: #721c24;
-        }
-
-        .alert-info {
-            background-color: #d1ecf1;
-            color: #0c5460;
-        }
-
-        .alert-warning {
-            background-color: #fff3cd;
-            color: #856404;
-        }
-
-        .pagination .page-item.active .page-link {
-            background: linear-gradient(90deg, var(--primary), var(--secondary));
-            border-color: var(--primary);
-        }
-
-        .pagination .page-link {
-            color: var(--primary);
-        }
-
-        .pagination .page-link:hover {
-            background-color: #f1f5f9;
-            color: var(--secondary);
-        }
-
-        .breadcrumb {
-            background-color: white;
-            padding: 10px 0;
-        }
-
-        .breadcrumb-item.active {
-            color: var(--secondary);
-            font-weight: 600;
-        }
-
-        .btn-sm {
-            padding: 5px 12px;
-            font-size: 0.875rem;
-        }
-
-        .text-muted {
-            color: #718096 !important;
-        }
-
-        .divider {
-            border-top: 1px solid #e2e8f0;
-            margin: 20px 0;
-        }
-    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/site.css') }}">
     {% block extra_css %}{% endblock %}
 </head>
 <body>
-    <!-- Navigation -->
-    <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+    <div class="scroll-progress" aria-hidden="true"></div>
+
+    <nav class="navbar navbar-expand-lg navbar-custom sticky-top">
         <div class="container">
             <a class="navbar-brand" href="{{ url_for('main.index') }}">
-                <i class="fas fa-globe"></i> Smart Tourism
+                <span class="brand-badge"><i class="fas fa-compass"></i></span>
+                <span>Voyage<em>AI</em></span>
             </a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-                <span class="navbar-toggler-icon"></span>
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent" aria-controls="navbarContent" aria-expanded="false" aria-label="Open menu">
+                <i class="fas fa-bars"></i>
             </button>
-            <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav ms-auto">
+            <div class="collapse navbar-collapse" id="navbarContent">
+                <ul class="navbar-nav mx-auto">
                     <li class="nav-item">
-                        <a class="nav-link" href="{{ url_for('main.index') }}">Home</a>
+                        <a class="nav-link {% if request.endpoint == 'main.index' %}active{% endif %}" href="{{ url_for('main.index') }}">Home</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="{{ url_for('itinerary.plan') }}">Plan Trip</a>
+                        <a class="nav-link {% if request.endpoint == 'main.featured' %}active{% endif %}" href="{{ url_for('main.featured') }}">Destinations</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="{{ url_for('main.search') }}">Search</a>
+                        <a class="nav-link {% if request.endpoint == 'main.search' %}active{% endif %}" href="{{ url_for('main.search') }}">Search</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="{{ url_for('main.about') }}">About</a>
+                        <a class="nav-link {% if request.endpoint == 'main.about' %}active{% endif %}" href="{{ url_for('main.about') }}">About</a>
                     </li>
+                </ul>
+
+                <ul class="navbar-nav align-items-lg-center gap-2">
                     {% if current_user.is_authenticated %}
                         <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
-                                <i class="fas fa-user-circle"></i> {{ current_user.username }}
+                            <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#" id="userMenu" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <span class="user-initial">{{ current_user.username[0]|upper }}</span>
+                                {{ current_user.username }}
                             </a>
-                            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
-                                <li><a class="dropdown-item" href="{{ url_for('auth.profile') }}">My Profile</a></li>
+                            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userMenu">
+                                <li><a class="dropdown-item py-2" href="{{ url_for('auth.profile') }}"><i class="fas fa-suitcase me-2 text-primary"></i> My trips &amp; reviews</a></li>
                                 <li><hr class="dropdown-divider"></li>
-                                <li><a class="dropdown-item" href="{{ url_for('auth.logout') }}">Logout</a></li>
+                                <li><a class="dropdown-item py-2" href="{{ url_for('auth.logout') }}"><i class="fas fa-arrow-right-from-bracket me-2"></i> Log out</a></li>
                             </ul>
                         </li>
                     {% else %}
                         <li class="nav-item">
-                            <a class="nav-link" href="{{ url_for('auth.login') }}">Login</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="{{ url_for('auth.register') }}">Register</a>
+                            <a class="nav-link {% if request.endpoint == 'auth.login' %}active{% endif %}" href="{{ url_for('auth.login') }}">Log in</a>
                         </li>
                     {% endif %}
+                    <li class="nav-item">
+                        <a class="nav-link nav-btn-plan" href="{{ url_for('itinerary.plan') }}">Plan a trip <i class="fas fa-arrow-right ms-1 small"></i></a>
+                    </li>
                 </ul>
             </div>
         </div>
     </nav>
 
-    <!-- Flash Messages -->
-    <div class="container mt-3">
-        {% with messages = get_flashed_messages(with_categories=true) %}
-            {% if messages %}
-                {% for category, message in messages %}
-                    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
-                        {{ message }}
-                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="container mt-4">
+            {% for category, message in messages %}
+                <div class="alert alert-{{ 'danger' if category in ['error', 'danger'] else category }} alert-dismissible fade show" role="alert">
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-{% if category == 'success' %}check-circle{% elif category in ['error', 'danger'] %}exclamation-circle{% elif category == 'warning' %}exclamation-triangle{% else %}info-circle{% endif %} me-2"></i>
+                        <div>{{ message }}</div>
                     </div>
-                {% endfor %}
-            {% endif %}
-        {% endwith %}
-    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    {% endwith %}
 
-    <!-- Main Content -->
-    <main>
+    <main class="flex-grow-1">
         {% block content %}{% endblock %}
     </main>
 
-    <!-- Footer -->
-    <footer class="footer">
+    <footer class="footer-luxury pt-5 pb-4">
         <div class="container">
-            <div class="row">
-                <div class="col-lg-4 mb-4">
-                    <h5><i class="fas fa-globe"></i> Smart Tourism</h5>
-                    <p>Plan your perfect trip with our intelligent itinerary generator and community reviews.</p>
+            <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-end gap-4 pb-5 mb-5 border-bottom" style="border-color: rgba(247,242,233,0.12) !important;" data-reveal>
+                <p class="footer-big mb-0">Got a few days?<br><span>Let's fill them well.</span></p>
+                <a href="{{ url_for('itinerary.plan') }}" class="btn btn-primary btn-lg px-4">Start planning <i class="fas fa-arrow-right ms-2"></i></a>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-lg-5">
+                    <a class="navbar-brand mb-3" href="{{ url_for('main.index') }}">
+                        <span class="brand-badge"><i class="fas fa-compass"></i></span>
+                        <span>Voyage<em>AI</em></span>
+                    </a>
+                    <p class="small mt-2 mb-4" style="max-width: 380px;">
+                        A small trip planner for five places in India. Tell it where you're going and for how long,
+                        and it lays out your days, marks the busy hours and shows what other travellers thought.
+                    </p>
+                    <a href="https://github.com/aswinrochj/VoyageAI" class="footer-social-icon" target="_blank" rel="noopener" aria-label="VoyageAI on GitHub"><i class="fab fa-github"></i></a>
                 </div>
-                <div class="col-lg-4 mb-4">
-                    <h5>Quick Links</h5>
-                    <ul class="list-unstyled">
-                        <li><a href="{{ url_for('main.index') }}" class="text-white-50">Home</a></li>
-                        <li><a href="{{ url_for('itinerary.plan') }}" class="text-white-50">Plan Trip</a></li>
-                        <li><a href="{{ url_for('main.about') }}" class="text-white-50">About</a></li>
+
+                <div class="col-6 col-lg-3">
+                    <h5>Places</h5>
+                    <ul class="list-unstyled mb-0">
+                        <li><a href="{{ url_for('itinerary.city_details', city_name='Jaipur') }}">Jaipur</a></li>
+                        <li><a href="{{ url_for('itinerary.city_details', city_name='Goa') }}">Goa</a></li>
+                        <li><a href="{{ url_for('itinerary.city_details', city_name='Agra') }}">Agra</a></li>
+                        <li><a href="{{ url_for('itinerary.city_details', city_name='Kerala') }}">Kerala</a></li>
+                        <li><a href="{{ url_for('itinerary.city_details', city_name='Manali') }}">Manali</a></li>
                     </ul>
                 </div>
-                <div class="col-lg-4 mb-4">
-                    <h5>Contact</h5>
-                    <p class="text-white-50">
-                        <i class="fas fa-envelope"></i> info@smarttourism.com<br>
-                        <i class="fas fa-phone"></i> +1 (555) 123-4567
-                    </p>
+
+                <div class="col-6 col-lg-4">
+                    <h5>Around the site</h5>
+                    <ul class="list-unstyled mb-0">
+                        <li><a href="{{ url_for('itinerary.plan') }}">Plan a trip</a></li>
+                        <li><a href="{{ url_for('main.search') }}">Search places</a></li>
+                        <li><a href="{{ url_for('main.about') }}">How it works</a></li>
+                        {% if current_user.is_authenticated %}
+                            <li><a href="{{ url_for('auth.profile') }}">My trips</a></li>
+                        {% else %}
+                            <li><a href="{{ url_for('auth.register') }}">Create an account</a></li>
+                        {% endif %}
+                    </ul>
                 </div>
             </div>
-            <hr class="divider">
-            <div class="text-center text-white-50">
-                <p>&copy; 2026 Smart Tourism Planner. All rights reserved.</p>
+
+            <div class="mt-5 pt-4 d-flex flex-column flex-md-row justify-content-between gap-2 small" style="border-top: 1px solid rgba(247,242,233,0.12);">
+                <p class="mb-0">&copy; {{ current_year }} VoyageAI</p>
+                <p class="mb-0">Weather from OpenWeather &middot; Landmark photos from Wikimedia Commons</p>
             </div>
         </div>
     </footer>
 
-    <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/site.js') }}"></script>
     {% block extra_js %}{% endblock %}
 </body>
 </html>

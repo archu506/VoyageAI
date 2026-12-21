@@ -14,7 +14,7 @@ reviews_bp = Blueprint('reviews', __name__, url_prefix='/reviews')
 @reviews_bp.route('/place/<int:place_id>')
 def place_reviews(place_id):
     """View all reviews for a specific place."""
-    place = Place.query.get_or_404(place_id)
+    place = db.get_or_404(Place, place_id)
     page = request.args.get('page', 1, type=int)
     min_rating = request.args.get('min_rating', None, type=float)
     sort_by = request.args.get('sort_by', 'recent')
@@ -52,7 +52,7 @@ def place_reviews(place_id):
 @login_required
 def add_review(place_id):
     """Add a new review for a place."""
-    place = Place.query.get_or_404(place_id)
+    place = db.get_or_404(Place, place_id)
     
     # Check if user already reviewed
     existing_review = Review.query.filter_by(
@@ -90,7 +90,7 @@ def add_review(place_id):
 @login_required
 def edit_review(review_id):
     """Edit an existing review."""
-    review = Review.query.get_or_404(review_id)
+    review = db.get_or_404(Review, review_id)
     
     # Authorization check
     if review.user_id != current_user.id:
@@ -127,7 +127,7 @@ def edit_review(review_id):
 @login_required
 def delete_review(review_id):
     """Delete a review."""
-    review = Review.query.get_or_404(review_id)
+    review = db.get_or_404(Review, review_id)
     place_id = review.place_id
     
     success, error = ReviewService.delete_review(review_id, current_user.id)
@@ -143,7 +143,7 @@ def delete_review(review_id):
 @reviews_bp.route('/api/place/<int:place_id>/stats')
 def place_stats(place_id):
     """Get review statistics for a place (API endpoint)."""
-    place = Place.query.get(place_id)
+    place = db.session.get(Place, place_id)
     if not place:
         return jsonify({'error': 'Not Found'}), 404
     

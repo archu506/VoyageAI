@@ -16,7 +16,12 @@ itinerary_bp = Blueprint('itinerary', __name__, url_prefix='/itinerary')
 def plan():
     """Generate travel itinerary for a city."""
     form = ItineraryForm()
-    
+
+    if request.method == 'GET':
+        # Pre-fill from links such as /itinerary/plan?city=Goa&days=3
+        form.city.data = request.args.get('city', '').strip() or None
+        form.days.data = request.args.get('days', 2, type=int)
+
     if form.validate_on_submit():
         city_name = form.city.data.strip().title()
         days = form.days.data
@@ -42,48 +47,39 @@ def plan():
         import datetime
         predictor = CrowdPredictor()
 
-        now = datetime.datetime.now()
-        hour = now.hour
-        # Map hour to time_of_day
-        if 5 <= hour < 12:
-            time_of_day = 'morning'
-        elif 12 <= hour < 17:
-            time_of_day = 'afternoon'
-        elif 17 <= hour < 21:
-            time_of_day = 'evening'
-        else:
-            time_of_day = 'night'
+        today = datetime.date.today()
+        day_slots = ('morning', 'afternoon', 'evening')
+        # Map OpenWeather descriptions (e.g. "Light Rain", "Overcast Clouds")
+        # to crowd predictor weather by keyword; first match wins.
+        weather_keywords = [
+            (('thunder', 'storm', 'squall', 'tornado'), 'stormy'),
+            (('rain', 'drizzle', 'shower', 'snow', 'sleet'), 'rainy'),
+            (('cloud', 'overcast', 'mist', 'fog', 'haze', 'smoke', 'dust'), 'cloudy'),
+        ]
+        weather_condition = 'clear'
+        if weather:
+            desc = weather.get('description', '').lower()
+            for keywords, condition in weather_keywords:
+                if any(k in desc for k in keywords):
+                    weather_condition = condition
+                    break
 
-        is_weekend = now.weekday() >= 5
-        # Use weather.description to map to crowd predictor weather
-        weather_map = {
-            'clear': 'clear',
-            'sunny': 'clear',
-            'cloudy': 'cloudy',
-            'rain': 'rainy',
-            'rainy': 'rainy',
-            'storm': 'stormy',
-            'stormy': 'stormy'
-        }
-        weather_condition = weather_map.get(weather.description.lower(), 'clear') if weather else 'clear'
-
-        # For each place, calculate crowd score
+        # Crowd per stop: Day 1 is today; stops in a day fill morning, afternoon, evening
         crowd_results = {}
-        for day, places in itinerary.items():
+        for day_index, (day, places) in enumerate(itinerary.items()):
+            is_weekend = (today + datetime.timedelta(days=day_index)).weekday() >= 5
             crowd_results[day] = []
-            for place in places:
-                result = predictor.predict(time_of_day, is_weekend, weather_condition)
+            for slot_index, place in enumerate(places):
+                time_of_day = day_slots[min(slot_index, len(day_slots) - 1)]
+                result = predictor.predict(time_of_day, is_weekend, weather_condition, place.place_type)
                 suggestion = None
                 if 'high' in result['crowd_level']:
-                    # Find alternative nearby place (simple: pick next place in list not high crowd)
-                    for alt in places:
-                        if alt != place:
-                            alt_result = predictor.predict(time_of_day, is_weekend, weather_condition)
-                            if 'high' not in alt_result['crowd_level']:
-                                suggestion = alt.name
-                                break
+                    quieter = predictor.quietest_time(is_weekend, weather_condition, place.place_type)
+                    if quieter != time_of_day:
+                        suggestion = quieter
                 crowd_results[day].append({
                     'place': place,
+                    'time_of_day': time_of_day,
                     'crowd_score': result['crowd_score'],
                     'crowd_level': result['crowd_level'],
                     'suggestion': suggestion
@@ -94,6 +90,7 @@ def plan():
                 {
                     'place_name': item['place'].name,
                     'place_type': item['place'].place_type or 'Attraction',
+                    'time_of_day': item['time_of_day'],
                     'crowd_score': item['crowd_score'],
                     'crowd_level': item['crowd_level'],
                     'suggestion': item['suggestion']
@@ -129,7 +126,7 @@ def save_trip():
 
         try:
             num_days = int(num_days_raw)
-            if num_days < 1 or num_days > 14:
+            if num_days < 1 or num_days > 30:
                 raise ValueError()
         except (ValueError, TypeError):
             flash('Invalid duration for trip.', 'danger')

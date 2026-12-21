@@ -1,76 +1,223 @@
 {% extends "base.html" %}
+{% from "macros.html" import page_head %}
 
-{% block title %}Plan Your Trip - Smart Tourism{% endblock %}
+{% block title %}Plan a trip — VoyageAI{% endblock %}
+
+{% block extra_css %}
+<style>
+    .plan-card { padding: 40px; }
+    .step-label {
+        display: flex;
+        align-items: baseline;
+        gap: 12px;
+        font-family: var(--font-display);
+        font-size: 1.35rem;
+        color: var(--ink);
+        margin-bottom: 16px;
+    }
+    .step-label b {
+        font-style: italic;
+        font-weight: 500;
+        color: var(--terracotta);
+    }
+
+    .dest-picker-item {
+        cursor: pointer;
+        border-radius: var(--radius-md);
+        overflow: hidden;
+        position: relative;
+        height: 96px;
+        outline: 2px solid transparent;
+        outline-offset: 3px;
+        transition: outline-color .25s ease, transform .35s var(--ease-out);
+    }
+    .dest-picker-item:hover { transform: translateY(-3px); }
+    .dest-picker-item img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform .8s var(--ease-out), filter .4s ease;
+        filter: saturate(.85);
+    }
+    .dest-picker-item:hover img { transform: scale(1.08); filter: saturate(1.05); }
+    .dest-picker-item.active { outline-color: var(--terracotta); }
+    .dest-picker-item.active img { filter: saturate(1.1); }
+    .dest-picker-item .check {
+        position: absolute; top: 8px; right: 8px;
+        width: 24px; height: 24px; border-radius: 50%;
+        background: var(--terracotta); color: #fff; font-size: .7rem;
+        display: inline-flex; align-items: center; justify-content: center;
+        transform: scale(0);
+        transition: transform .35s var(--ease-out);
+    }
+    .dest-picker-item.active .check { transform: scale(1); }
+    .dest-picker-overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, rgba(31,27,22,0) 30%, rgba(31,27,22,.75) 100%);
+        display: flex;
+        align-items: flex-end;
+        padding: 8px 12px;
+        color: #fff;
+        font-family: var(--font-display);
+        font-size: 1.05rem;
+    }
+
+    .duration-pill {
+        cursor: pointer;
+        user-select: none;
+        padding: 9px 18px;
+        border-radius: var(--radius-full);
+        border: 1.5px solid var(--line);
+        background: var(--card);
+        font-weight: 600;
+        font-size: .92rem;
+        color: var(--ink-soft);
+        transition: all .25s var(--ease-out);
+    }
+    .duration-pill:hover { border-color: var(--ink); color: var(--ink); }
+    .duration-pill.active { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+
+    .aside-list li { display: flex; gap: 14px; padding: 14px 0; border-bottom: 1px dashed var(--line); }
+    .aside-list li:last-child { border-bottom: none; }
+    .aside-list .ico {
+        flex: 0 0 34px; height: 34px; border-radius: 50%;
+        background: var(--paper-2); color: var(--terracotta);
+        display: inline-flex; align-items: center; justify-content: center;
+    }
+    .ticket {
+        position: relative;
+        background: var(--ink);
+        color: var(--paper);
+        border-radius: var(--radius-lg);
+        padding: 28px;
+        overflow: hidden;
+    }
+    .ticket::before, .ticket::after {
+        content: ""; position: absolute; top: 50%;
+        width: 24px; height: 24px; border-radius: 50%;
+        background: var(--paper);
+        transform: translateY(-50%);
+    }
+    .ticket::before { left: -12px; }
+    .ticket::after { right: -12px; }
+    .ticket p { font-family: var(--font-hand); font-size: 1.6rem; line-height: 1.2; margin: 0; }
+    .ticket small { color: #b9ad9c; letter-spacing: .08em; text-transform: uppercase; font-size: .72rem; }
+    @media (max-width: 575px) { .plan-card { padding: 24px; } }
+</style>
+{% endblock %}
 
 {% block content %}
+{{ page_head('Plan a trip', 'Where to, and for <em>how long?</em>', "Two questions, and you'll have a day-by-day plan. No account needed unless you want to save it.") }}
+
 <div class="container my-5">
-    <div class="row justify-content-center">
-        <div class="col-lg-6">
-            <div class="card">
-                <div class="card-header text-white">
-                    <h4 class="mb-0"><i class="fas fa-calendar"></i> Plan Your Itinerary</h4>
-                </div>
-                <div class="card-body">
-                    <p class="text-muted mb-4">
-                        Enter your destination and trip duration to generate a personalized itinerary.
-                    </p>
+    <div class="row g-5">
+        <div class="col-lg-7" data-reveal>
+            <div class="card plan-card">
+                <form method="POST" id="planForm">
+                    {{ form.hidden_tag() }}
 
-                    <form method="POST">
-                        {{ form.hidden_tag() }}
-
-                        <div class="mb-4">
-                            <label for="city" class="form-label">
-                                <i class="fas fa-map-marker-alt"></i> Destination City
-                            </label>
-                            {% if form.city.errors %}
-                                {{ form.city(class="form-control is-invalid", placeholder="e.g., Jaipur, Goa") }}
-                                <div class="invalid-feedback d-block">
-                                    {% for error in form.city.errors %}
-                                        {{ error }}
-                                    {% endfor %}
+                    <div class="mb-5">
+                        <div class="step-label"><b>1.</b> Pick a place</div>
+                        <div class="row g-2 mb-3">
+                            {% for name in ['Jaipur', 'Goa', 'Agra', 'Kerala', 'Manali'] %}
+                                <div class="col-4 col-sm">
+                                    <div class="dest-picker-item" data-city="{{ name }}" role="button" tabindex="0" aria-label="Choose {{ name }}"
+                                         onclick="selectDestination('{{ name }}', this)"
+                                         onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectDestination('{{ name }}', this);}">
+                                        <img src="{{ get_city_image(name) }}" alt="">
+                                        <span class="check"><i class="fas fa-check"></i></span>
+                                        <div class="dest-picker-overlay">{{ name }}</div>
+                                    </div>
                                 </div>
-                            {% else %}
-                                {{ form.city(class="form-control", placeholder="e.g., Jaipur, Goa") }}
-                            {% endif %}
-                            <small class="form-text text-muted mt-2">
-                                <i class="fas fa-info-circle"></i> Type the name of your destination city
-                            </small>
+                            {% endfor %}
                         </div>
 
-                        <div class="mb-4">
-                            <label for="days" class="form-label">
-                                <i class="fas fa-hourglass-half"></i> Number of Days
-                            </label>
-                            {% if form.days.errors %}
-                                {{ form.days(class="form-control is-invalid", type="number", min="1", max="30") }}
-                                <div class="invalid-feedback d-block">
-                                    {% for error in form.days.errors %}
-                                        {{ error }}
-                                    {% endfor %}
-                                </div>
-                            {% else %}
-                                {{ form.days(class="form-control", type="number", min="1", max="30", placeholder="1-30") }}
-                            {% endif %}
-                            <small class="form-text text-muted mt-2">
-                                <i class="fas fa-info-circle"></i> Duration of your trip (1-30 days)
-                            </small>
-                        </div>
-
-                        <div class="d-grid gap-2">
-                            {{ form.submit(class="btn btn-lg btn-primary") }}
-                        </div>
-                    </form>
-
-                    <hr>
-                    <div class="alert alert-light" role="alert">
-                        <h6 class="mb-3"><i class="fas fa-lightbulb"></i> Available Cities:</h6>
-                        <p class="small mb-0">
-                            Jaipur, Goa, and more! Check our <a href="{{ url_for('main.index') }}">featured destinations</a>.
-                        </p>
+                        {{ form.city(class="form-control" ~ (" is-invalid" if form.city.errors else ""), id="cityInput", placeholder="…or type it: Jaipur, Goa, Agra, Kerala, Manali", **{"aria-label": "Destination"}) }}
+                        {% if form.city.errors %}
+                            <div class="invalid-feedback d-block">{% for error in form.city.errors %}{{ error }}{% endfor %}</div>
+                        {% endif %}
                     </div>
-                </div>
+
+                    <div class="mb-4">
+                        <div class="step-label"><b>2.</b> How many days?</div>
+                        <div class="d-flex gap-2 flex-wrap mb-3">
+                            {% for d, label in [(1, '1 day'), (2, '2 days'), (3, '3 days'), (5, '5 days'), (7, 'A week')] %}
+                                <div class="duration-pill" data-days="{{ d }}" role="button" tabindex="0"
+                                     onclick="setDays({{ d }}, this)"
+                                     onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();setDays({{ d }}, this);}">{{ label }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="d-flex align-items-center gap-3">
+                            {{ form.days(class="form-control" ~ (" is-invalid" if form.days.errors else ""), id="daysInput", type="number", min="1", max="30", style="max-width: 120px;", **{"aria-label": "Number of days"}) }}
+                            <small class="text-muted">anything from 1 to 30</small>
+                        </div>
+                        {% if form.days.errors %}
+                            <div class="invalid-feedback d-block">{% for error in form.days.errors %}{{ error }}{% endfor %}</div>
+                        {% endif %}
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-lg w-100 py-3 mt-3">
+                        Make my plan <i class="fas fa-arrow-right ms-2"></i>
+                    </button>
+                </form>
             </div>
         </div>
+
+        <aside class="col-lg-5" data-reveal="right">
+            <h2 class="h4 mb-2">What you'll get</h2>
+            <ul class="list-unstyled aside-list mb-4">
+                <li>
+                    <span class="ico"><i class="fas fa-calendar-days"></i></span>
+                    <div><strong class="text-dark">A plan for each day.</strong><br><span class="text-muted small">The sights get split across your days, with a morning, afternoon or evening slot for each.</span></div>
+                </li>
+                <li>
+                    <span class="ico"><i class="fas fa-people-group"></i></span>
+                    <div><strong class="text-dark">A crowd estimate per stop.</strong><br><span class="text-muted small">Based on the time of day, weekday or weekend, the weather and the kind of place. If an earlier slot is usually calmer, we'll say so.</span></div>
+                </li>
+                <li>
+                    <span class="ico"><i class="fas fa-cloud-sun"></i></span>
+                    <div><strong class="text-dark">Today's weather.</strong><br><span class="text-muted small">When it's available, so you know whether to pack a jacket.</span></div>
+                </li>
+                <li>
+                    <span class="ico"><i class="fas fa-star"></i></span>
+                    <div><strong class="text-dark">Reviews from travellers.</strong><br><span class="text-muted small">One click away for every sight on your plan.</span></div>
+                </li>
+            </ul>
+
+            <div class="ticket">
+                <small>Tip</small>
+                <p class="mt-1">Big monuments are calmest right after opening. Put the one you care about most first thing in the morning.</p>
+            </div>
+        </aside>
     </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function selectDestination(name, element) {
+        document.getElementById('cityInput').value = name;
+        syncPickers();
+    }
+
+    function setDays(days, element) {
+        document.getElementById('daysInput').value = days;
+        syncPickers();
+    }
+
+    // Keep the highlighted city and day buttons in sync with what is typed (or pre-filled)
+    function syncPickers() {
+        const city = document.getElementById('cityInput').value.trim().toLowerCase();
+        document.querySelectorAll('.dest-picker-item').forEach(el =>
+            el.classList.toggle('active', el.dataset.city.toLowerCase() === city));
+        const days = document.getElementById('daysInput').value;
+        document.querySelectorAll('.duration-pill').forEach(el =>
+            el.classList.toggle('active', el.dataset.days === days));
+    }
+    document.getElementById('cityInput').addEventListener('input', syncPickers);
+    document.getElementById('daysInput').addEventListener('input', syncPickers);
+    syncPickers();
+</script>
 {% endblock %}

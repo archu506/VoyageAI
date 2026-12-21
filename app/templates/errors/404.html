@@ -1,20 +1,15 @@
 {% extends "base.html" %}
 
-{% block title %}Page Not Found - Smart Tourism{% endblock %}
+{% block title %}404 — VoyageAI{% endblock %}
 
 {% block content %}
-<div class="container my-5">
-    <div class="text-center">
-        <h1 class="display-1">404</h1>
-        <h2 class="mb-4">Page Not Found</h2>
-        <p class="lead mb-4 text-muted">Sorry, the page you're looking for doesn't exist.</p>
-        
-        <a href="{{ url_for('main.index') }}" class="btn btn-lg btn-primary">
-            <i class="fas fa-home"></i> Back to Home
-        </a>
-        <a href="{{ url_for('itinerary.plan') }}" class="btn btn-lg btn-outline-primary">
-            <i class="fas fa-map"></i> Plan a Trip
-        </a>
+<div class="container py-5 my-lg-5 text-center">
+    <p class="display-1 mb-0 rise-lines" style="font-family: var(--font-display); font-style: italic; color: var(--terracotta); font-size: clamp(6rem, 18vw, 11rem); line-height: 1;"><span class="line"><span>404</span></span></p>
+    <h1 class="h2 mt-3 fade-in-up">This road doesn't go anywhere.</h1>
+    <p class="text-muted mx-auto fade-in-up delay-1" style="max-width: 460px;">The page you were after isn't here. It may have moved, or the link was mistyped.</p>
+    <div class="d-flex gap-2 justify-content-center flex-wrap mt-4 fade-in-up delay-2">
+        <a href="{{ url_for('main.index') }}" class="btn btn-outline-primary">Back home</a>
+        <a href="{{ url_for('itinerary.plan') }}" class="btn btn-primary">Plan a trip <i class="fas fa-arrow-right ms-1"></i></a>
     </div>
 </div>
 {% endblock %}

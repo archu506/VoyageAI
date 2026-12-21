@@ -5,7 +5,7 @@ Main routes blueprint for home page and search functionality.
 from flask import Blueprint, render_template, request, redirect, url_for, flash
 from app.forms import SearchForm
 from app.services import CityService
-from app.models import City
+from app.models import City, Place, Review
 
 main_bp = Blueprint('main', __name__)
 
@@ -18,9 +18,18 @@ def index():
     # Get all cities with pagination
     cities_pagination = City.query.paginate(page=page, per_page=10)
     
+    stats = {
+        'cities': City.query.count(),
+        'places': Place.query.count(),
+        'reviews': Review.query.count(),
+    }
+    place_names = [p.name for p in Place.query.order_by(Place.id).all()]
+
     return render_template(
         'main/index.html',
-        cities=cities_pagination
+        cities=cities_pagination,
+        stats=stats,
+        place_names=place_names
     )
 
 
@@ -33,15 +42,20 @@ def search():
     
     if form.validate_on_submit():
         query = form.search_query.data.strip()
-        
-        if not query:
-            flash('Please enter a search term.', 'warning')
-        else:
-            page = request.args.get('page', 1, type=int)
-            results = CityService.search_cities(query, page=page, per_page=10)
-            
-            if not results.items:
-                flash(f'No cities found matching "{query}".', 'info')
+    elif request.method == 'GET':
+        # Support links such as /search?search_query=goa&page=2 (pagination)
+        query = (request.args.get('search_query') or request.args.get('q') or '').strip()
+        if query:
+            form.search_query.data = query
+
+    if request.method == 'POST' and not query:
+        flash('Please enter a search term.', 'warning')
+    elif query:
+        page = request.args.get('page', 1, type=int)
+        results = CityService.search_cities(query, page=page, per_page=10)
+
+        if not results.items:
+            flash(f'No destinations found matching "{query}".', 'info')
     
     return render_template(
         'main/search.html',
